@@ -8,6 +8,7 @@ Bilingual Minecraft Java Edition 1.16.1 speedrunning knowledge base (Any% RSG-or
 - `strategy-details.js`: bilingual strategy expansions and version-tagged source references, loaded after `content.js`.
 - `app.js`: routing, search, language switching, sidebar, article outline, and theme.
 - `styles.css`: responsive wiki layout.
+- [TERMINOLOGY.ko.md](TERMINOLOGY.ko.md): approved Korean MCSR terminology; use it for all future translations.
 
 ## Editorial conventions
 
