@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101917">
+  <meta name="description" content="A bilingual Minecraft Java Edition 1.16.1 speedrunning knowledge base, from first finish to advanced mechanics.">
+  <title>MCSR Wiki — 1.16.1</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="content.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <header class="topbar">
+    <button class="menu-toggle icon-button" id="menuToggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+    <a href="#home" class="brand" aria-label="MCSR Wiki home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>MCSR<span class="brand-accent">wiki</span></span></a>
+    <span class="version">JAVA 1.16.1</span>
+    <nav class="gnb" aria-label="Global navigation"><a href="#home" data-label="home">Home</a><a href="#guides" data-label="guides">Guides</a><a href="#research" data-label="research">Research</a></nav>
+    <div class="top-actions">
+      <button id="searchOpen" class="search-trigger" aria-label="Search"><span aria-hidden="true">⌕</span><span id="searchLabel">Search wiki</span><kbd>/</kbd></button>
+      <div class="locale" role="group" aria-label="Language">
+        <button id="langEn" lang="en" aria-pressed="true">EN</button>
+        <button id="langKo" lang="ko" aria-pressed="false">한국어</button>
+      </div>
+      <button class="icon-button" id="themeToggle" aria-label="Switch color theme" title="Switch color theme">◐</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="Guide navigation"></aside>
+    <div class="backdrop" id="backdrop" hidden></div>
+    <main id="main" tabindex="-1"></main>
+    <aside id="outline" class="outline" aria-label="On this page"></aside>
+  </div>
+  <dialog id="searchDialog" class="search-dialog" aria-labelledby="searchDialogLabel">
+    <div class="search-head"><label class="sr-only" id="searchDialogLabel" for="searchInput">Search articles</label><input id="searchInput" type="search" autocomplete="off" placeholder="Search articles…"><button id="searchClose" class="icon-button" aria-label="Close search">×</button></div>
+    <div id="searchResults" class="search-results" aria-live="polite"></div>
+  </dialog>
+  <noscript>This wiki requires JavaScript for article navigation and language switching. 이 위키의 글 탐색과 언어 전환에는 JavaScript가 필요합니다.</noscript>
+</body>
+</html>

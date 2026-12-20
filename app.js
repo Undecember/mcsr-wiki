@@ -1,0 +1,96 @@
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const store = {get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+  const I18N = {
+    en:{home:"Home",guides:"Guides",research:"Research",search:"Search wiki",searchPlaceholder:"Search articles…",browse:"Explore guides",start:"Start your first run",headline:"Master the 1.16.1 run.",lead:"A practical, bilingual reference for Minecraft Java Edition speedrunning. Learn the full route, refine execution, and explore advanced mechanics.",route:"The complete route",routeDesc:"Five stages, one goal. Choose a stage to explore.",featured:"Start here",all:"All guides",advanced:"Advanced & research",advancedDesc:"Build on the fundamentals, investigate edge cases and test new strategies.",catalog:"Guide library",catalogDesc:"Browse articles by difficulty, from a first finish to mechanics research.",researchTitle:"Research notebook",researchIntro:"Open questions and experiment plans. These entries are deliberately distinguished from tested guides.",beginner:"Beginner",intermediate:"Intermediate",advancedLevel:"Advanced",researchLevel:"Research",allLevels:"All",onPage:"On this page",source:"Further reading",review:"Research in progress",reviewDesc:"This article documents investigation goals and hypotheses, not a verified strategy.",prev:"Previous",next:"Next",results:"Matching articles",noResults:"No matching articles. Try another keyword.",quick:"Search by name, topic, technique or article text.",footer:"Unofficial community knowledge base. Not affiliated with Mojang or Microsoft.",github:"View on GitHub",menu:"Toggle navigation",theme:"Switch color theme",close:"Close search",language:"Language",nav:"Guide navigation",global:"Global navigation",skip:"Skip to content",articleCount:n=>n+" articles",searchName:"Search articles",unknown:"Article not found",unknownDesc:"This article may have moved. Return to the guide library."},
+    ko:{home:"홈",guides:"가이드",research:"연구",search:"위키 검색",searchPlaceholder:"문서 검색…",browse:"전체 가이드",start:"첫 스피드런 시작하기",headline:"1.16.1 스피드런을 마스터하세요.",lead:"Minecraft Java Edition 스피드런을 위한 영문·한글 지식 베이스. 전체 루트부터 세부 기술, 고급 메커니즘까지 알아보세요.",route:"전체 루트",routeDesc:"다섯 개의 구간을 선택해 필요한 기술을 익히세요.",featured:"여기서 시작",all:"모든 가이드",advanced:"고급 기술 및 연구",advancedDesc:"기본기를 바탕으로 예외 상황을 분석하고 새로운 전략을 검증합니다.",catalog:"가이드 모음",catalogDesc:"첫 완주부터 메커니즘 연구까지 난이도별 문서를 탐색하세요.",researchTitle:"연구 노트",researchIntro:"아직 확인되지 않은 질문과 실험 계획입니다. 검증된 가이드와 구분하여 제공합니다.",beginner:"입문",intermediate:"중급",advancedLevel:"고급",researchLevel:"연구",allLevels:"전체",onPage:"이 문서의 목차",source:"참고 자료",review:"연구 진행 중",reviewDesc:"이 문서는 검증된 전략이 아니라 연구 목표와 가설을 다룹니다.",prev:"이전 문서",next:"다음 문서",results:"검색 결과",noResults:"검색 결과가 없습니다. 다른 키워드로 검색해 보세요.",quick:"제목, 주제, 기술 또는 문서 본문으로 검색합니다.",footer:"비공식 커뮤니티 지식 베이스입니다. Mojang 및 Microsoft와 관련이 없습니다.",github:"GitHub에서 보기",menu:"탐색 메뉴 열기",theme:"색상 테마 변경",close:"검색 닫기",language:"언어",nav:"가이드 탐색",global:"전체 탐색",skip:"본문 바로가기",articleCount:n=>"문서 "+n+"개",searchName:"문서 검색",unknown:"문서를 찾을 수 없습니다",unknownDesc:"문서가 이동했을 수 있습니다. 가이드 목록으로 돌아가세요."}
+  };
+  let language=store.get("mcsr-lang")==="ko"?"ko":"en", level="all";
+  const t = key=>I18N[language][key];
+  const txt = (record,key)=>record[language==="ko"?(key==="desc"?"descKo":"ko"):(key==="desc"?"descEn":"en")];
+  const esc = value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const levelText=a=>t(({beginner:"beginner",intermediate:"intermediate",advanced:"advancedLevel",research:"researchLevel"})[a.level]);
+  const group=a=>GROUPS.find(g=>g.id===a.group);
+  const tag=a=>'<span class="tag '+a.level+'">'+esc(levelText(a))+'</span>';
+  const href=a=>"#article/"+a.id;
+  const articleLink=(a,extra="")=>'<a href="'+href(a)+'" '+extra+'>'+esc(txt(a))+'</a>';
+  const cards=articles=>'<div class="cards">'+articles.map(a=>'<a class="card" href="'+href(a)+'"><div class="card-top">'+tag(a)+'<span class="arrow" aria-hidden="true">↗</span></div><h3>'+esc(txt(a))+'</h3><p>'+esc(txt(a,"desc"))+'</p></a>').join("")+'</div>';
+  const getRoute=()=>location.hash.replace(/^#/,"") || "home";
+  function globalLabels(){
+    document.documentElement.lang=language;
+    document.title="MCSR Wiki — 1.16.1";
+    document.querySelectorAll("[data-label]").forEach(el=>el.textContent=t(el.dataset.label));
+    $("#langEn").setAttribute("aria-pressed",language==="en");
+    $("#langKo").setAttribute("aria-pressed",language==="ko");
+    $("#searchLabel").textContent=t("search");
+    $("#searchInput").placeholder=t("searchPlaceholder");
+    $("#searchDialogLabel").textContent=t("searchName");
+    $("#searchOpen").setAttribute("aria-label",t("search"));
+    $("#searchClose").setAttribute("aria-label",t("close"));
+    $("#menuToggle").setAttribute("aria-label",t("menu"));
+    $("#themeToggle").setAttribute("aria-label",t("theme"));
+    $("#themeToggle").title=t("theme");
+    $(".locale").setAttribute("aria-label",t("language"));
+    $(".gnb").setAttribute("aria-label",t("global"));
+    $("#sidebar").setAttribute("aria-label",t("nav"));
+    $(".skip").textContent=t("skip");
+  }
+  function sidebar(route){
+    $("#sidebar").innerHTML='<a href="#home" class="nav-root '+(route==="home"?"active":"")+'">'+esc(t("home"))+'</a>'+GROUPS.map(g=>'<section class="nav-group"><div class="nav-title">'+esc(txt(g))+'</div>'+ARTICLES.filter(a=>a.group===g.id).map(a=>articleLink(a,'class="'+(route==="article/"+a.id?"selected":"")+'" '+(route==="article/"+a.id?'aria-current="page"':""))).join("")+'</section>').join("")+'<div class="side-foot">'+esc(t("footer"))+'<br><a href="https://github.com/Undecember/mcsr-wiki" target="_blank" rel="noreferrer">'+esc(t("github"))+' ↗</a></div>';
+  }
+  function home(){
+    const stages=[["spawn","Overworld","오버월드"],["bastions","Bastion","보루"],["fortress","Fortress","요새"],["stronghold-nav","Stronghold","스트롱홀드"],["one-cycle","The End","엔드"]];
+    return '<section class="hero"><div class="eyebrow">Minecraft Java Edition · 1.16.1</div><h1>'+esc(t("headline"))+'</h1><p>'+esc(t("lead"))+'</p><div class="hero-actions"><a href="#article/first-run" class="btn primary">'+esc(t("start"))+' →</a><a href="#guides" class="btn">'+esc(t("browse"))+'</a></div></section><section id="route"><h2>'+esc(t("route"))+'</h2><p class="subhead">'+esc(t("routeDesc"))+'</p><div class="route">'+stages.map((s,i)=>'<a href="#article/'+s[0]+'"><span>0'+(i+1)+'</span>'+esc(s[language==="ko"?2:1])+'</a>').join("")+'</div></section><section id="featured"><div class="section-head"><h2>'+esc(t("featured"))+'</h2><a href="#guides">'+esc(t("all"))+' →</a></div>'+cards(["first-run","portal","bastions","one-cycle"].map(id=>ARTICLES.find(a=>a.id===id)))+'</section><section id="advanced"><div class="section-head"><h2>'+esc(t("advanced"))+'</h2><a href="#research">'+esc(t("research"))+' →</a></div><p class="subhead">'+esc(t("advancedDesc"))+'</p>'+cards(ARTICLES.filter(a=>["zero-cycle","mint-zero","pearl-clip","practice"].includes(a.id)))+'</section>';
+  }
+  function catalog(research){
+    let articles=research?ARTICLES.filter(a=>a.level==="research"):ARTICLES;
+    const levels=["all","beginner","intermediate","advanced","research"];
+    let filtered=(!research&&level!=="all")?articles.filter(a=>a.level===level):articles;
+    return '<div class="eyebrow">Java Edition 1.16.1</div><h1 class="article-title">'+esc(t(research?"researchTitle":"catalog"))+'</h1><p class="intro">'+esc(t(research?"researchIntro":"catalogDesc"))+'</p>'+(!research?'<div class="catalog-tools">'+levels.map(l=>'<button class="filter '+(level===l?"active":"")+'" data-level="'+l+'" aria-pressed="'+(level===l)+'">'+esc(l==="all"?t("allLevels"):levelText({level:l}))+'</button>').join("")+'</div>':"")+'<p class="subhead" style="margin-top:18px">'+esc(t("articleCount")(filtered.length))+'</p>'+GROUPS.map(g=>{let list=filtered.filter(a=>a.group===g.id);return list.length?'<section><h2 id="group-'+g.id+'">'+esc(txt(g))+'</h2>'+cards(list)+'</section>':""}).join("");
+  }
+  function article(a){
+    let i=ARTICLES.indexOf(a),prev=ARTICLES[i-1],next=ARTICLES[i+1],ko=language==="ko";
+    let body=a.sections.map((s,j)=>'<section><h2 id="section-'+j+'">'+esc(s[ko?1:0])+'</h2>'+s[ko?3:2].map(p=>'<p>'+esc(p)+'</p>').join("")+'</section>').join("");
+    return '<div class="breadcrumb"><a href="#home">'+esc(t("home"))+'</a> / <a href="#guides">'+esc(t("guides"))+'</a> / '+esc(txt(group(a)))+'</div><div class="meta">'+tag(a)+'<span class="tag">Java 1.16.1</span></div><h1 class="article-title">'+esc(txt(a))+'</h1><p class="intro">'+esc(txt(a,"desc"))+'</p><div class="article-body">'+(a.level==="research"?'<div class="callout research"><strong>'+esc(t("review"))+'</strong><br>'+esc(t("reviewDesc"))+'</div>':"")+body+'<section id="sources" class="sources"><h2>'+esc(t("source"))+'</h2>'+a.sources.map(key=>{let s=SOURCES[key];return '<a href="'+esc(s[1])+'" target="_blank" rel="noreferrer">'+esc(s[0])+' ↗</a>'}).join("")+'</section></div><nav class="article-nav" aria-label="'+esc(t("guides"))+'">'+(prev?'<a href="'+href(prev)+'"><span>← '+esc(t("prev"))+'</span>'+esc(txt(prev))+'</a>':"<div></div>")+(next?'<a href="'+href(next)+'"><span>'+esc(t("next"))+' →</span>'+esc(txt(next))+'</a>':"")+'</nav>';
+  }
+  function outline(){
+    let sections=[...$("#main").querySelectorAll("h2[id]")];
+    if(!sections.length) sections=[...$("#main").querySelectorAll("section[id]")].map(x=>({id:x.id,textContent:x.querySelector("h2")?.textContent||""}));
+    $("#outline").innerHTML=sections.length?'<div class="small-label">'+esc(t("onPage"))+'</div>'+sections.map(s=>'<a href="#'+s.id+'" data-scroll="'+s.id+'">'+esc(s.textContent)+'</a>').join(""):"";
+    $("#outline").querySelectorAll("[data-scroll]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();document.getElementById(el.dataset.scroll)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}));
+  }
+  function closeMenu(){ $("#sidebar").classList.remove("open");$("#backdrop").hidden=true;$("#menuToggle").setAttribute("aria-expanded","false") }
+  function render(scroll=true){
+    globalLabels();let route=getRoute();sidebar(route);
+    const a=route.startsWith("article/")?ARTICLES.find(a=>a.id===route.slice(8)):null;
+    const page=route==="home"?"home":route==="research"?"research":"guides";
+    document.querySelectorAll(".gnb a").forEach(el=>{let active=el.hash==="#"+page;el.classList.toggle("active",active);if(active)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")});
+    $("#main").innerHTML=route==="home"?home():route==="guides"?catalog(false):route==="research"?catalog(true):a?article(a):'<h1>'+esc(t("unknown"))+'</h1><p>'+esc(t("unknownDesc"))+'</p><a class="btn" href="#guides">'+esc(t("all"))+'</a>';
+    if(a)document.title=txt(a)+" — MCSR Wiki";
+    $("#main").querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",()=>{level=b.dataset.level;render(false);$("#main").querySelector('[data-level="'+level+'"]')?.focus()}));
+    outline();closeMenu();if(scroll)window.scrollTo(0,0);
+  }
+  function search(){
+    let q=$("#searchInput").value.trim().toLowerCase();
+    const normalize=s=>s.toLowerCase().normalize("NFKC");
+    const terms=normalize(q).split(/\s+/).filter(Boolean);
+    const matches=ARTICLES.filter(a=>{let hay=normalize([a.id,a.en,a.ko,a.descEn,a.descKo,...a.sections.flat(Infinity)].join(" "));return terms.every(term=>hay.includes(term))});
+    $("#searchResults").innerHTML=(q?'<p class="subhead" style="margin:10px 8px">'+esc(t("articleCount")(matches.length))+'</p>':'<p class="subhead" style="margin:10px 8px">'+esc(t("quick"))+'</p>')+(matches.length?matches.map(a=>'<a class="search-result" href="'+href(a)+'"><strong>'+esc(txt(a))+'</strong><small>'+esc(txt(group(a)))+' · '+esc(txt(a,"desc"))+'</small></a>').join(""):'<p class="empty">'+esc(t("noResults"))+'</p>');
+    $("#searchResults").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>$("#searchDialog").close()));
+  }
+  function openSearch(){let d=$("#searchDialog");if(!d.open){d.showModal();$("#searchInput").value="";search();$("#searchInput").focus()}}
+  function switchLang(lang){language=lang;store.set("mcsr-lang",lang);render(false);if($("#searchDialog").open)search()}
+  function setTheme(theme){document.documentElement.dataset.theme=theme;store.set("mcsr-theme",theme);$("#themeToggle").setAttribute("aria-pressed",theme==="light")}
+  $("#langEn").addEventListener("click",()=>switchLang("en"));$("#langKo").addEventListener("click",()=>switchLang("ko"));
+  $("#searchOpen").addEventListener("click",openSearch);$("#searchClose").addEventListener("click",()=>$("#searchDialog").close());$("#searchInput").addEventListener("input",search);
+  $("#searchInput").addEventListener("keydown",e=>{if(e.key==="Enter"){let first=$("#searchResults a");if(first){e.preventDefault();first.click()}}});
+  $("#searchDialog").addEventListener("click",e=>{if(e.target===$("#searchDialog"))$("#searchDialog").close()});
+  document.addEventListener("keydown",e=>{const editing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||document.activeElement?.isContentEditable;if(!editing&&!$("#searchDialog").open&&(e.key==="/"||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"))){e.preventDefault();openSearch()}if(e.key==="Escape")closeMenu()});
+  $("#themeToggle").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="light"?"dark":"light"));
+  $("#menuToggle").addEventListener("click",()=>{let open=$("#sidebar").classList.toggle("open");$("#backdrop").hidden=!open;$("#menuToggle").setAttribute("aria-expanded",open)});$("#backdrop").addEventListener("click",closeMenu);
+  $(".skip").addEventListener("click",e=>{e.preventDefault();$("#main").focus()});
+  window.addEventListener("hashchange",()=>{level="all";render();$("#main").focus({preventScroll:true})});
+  setTheme(store.get("mcsr-theme")==="light"?"light":"dark");
+  render();
+})();
