@@ -40,18 +40,28 @@
     $("#sidebar").innerHTML='<a href="#home" class="nav-root '+(route==="home"?"active":"")+'">'+esc(t("home"))+'</a>'+GROUPS.map(g=>'<section class="nav-group"><div class="nav-title">'+esc(txt(g))+'</div>'+ARTICLES.filter(a=>a.group===g.id).map(a=>articleLink(a,'class="'+(route==="article/"+a.id?"selected":"")+'" '+(route==="article/"+a.id?'aria-current="page"':""))).join("")+'</section>').join("")+'<div class="side-foot">'+esc(t("footer"))+'<br><a href="https://github.com/Undecember/mcsr-wiki" target="_blank" rel="noreferrer">'+esc(t("github"))+' ↗</a></div>';
   }
   function home(){
-    const stages=[["spawn","Overworld","오버월드"],["bastions","Bastion","바스티온"],["fortress","Fortress","네더요새"],["stronghold-nav","Stronghold","스트롱홀드"],["one-cycle","The End","엔드"]];
-    return '<section class="hero"><div class="eyebrow">Minecraft Java Edition · 1.16.1</div><h1>'+esc(t("headline"))+'</h1><p>'+esc(t("lead"))+'</p><div class="hero-actions"><a href="#article/first-run" class="btn primary">'+esc(t("start"))+' →</a><a href="#guides" class="btn">'+esc(t("browse"))+'</a></div></section><section id="route"><h2>'+esc(t("route"))+'</h2><p class="subhead">'+esc(t("routeDesc"))+'</p><div class="route">'+stages.map((s,i)=>'<a href="#article/'+s[0]+'"><span>0'+(i+1)+'</span>'+esc(s[language==="ko"?2:1])+'</a>').join("")+'</div></section><section id="featured"><div class="section-head"><h2>'+esc(t("featured"))+'</h2><a href="#guides">'+esc(t("all"))+' →</a></div>'+cards(["first-run","portal","bastions","one-cycle"].map(id=>ARTICLES.find(a=>a.id===id)))+'</section>';
+    const stages=[["spawn","Overworld","오버월드"],["bastions","Bastion","바스티온"],["fortress","Fortress","네더요새"],["stronghold-nav","Stronghold","스트롱홀드"],["end-fight-flow","The End","엔드"]];
+    return '<section class="hero"><div class="eyebrow">Minecraft Java Edition · 1.16.1</div><h1>'+esc(t("headline"))+'</h1><p>'+esc(t("lead"))+'</p><div class="hero-actions"><a href="#article/first-run" class="btn primary">'+esc(t("start"))+' →</a><a href="#guides" class="btn">'+esc(t("browse"))+'</a></div></section><section id="route"><h2>'+esc(t("route"))+'</h2><p class="subhead">'+esc(t("routeDesc"))+'</p><div class="route">'+stages.map((s,i)=>'<a href="#article/'+s[0]+'"><span>0'+(i+1)+'</span>'+esc(s[language==="ko"?2:1])+'</a>').join("")+'</div></section><section id="featured"><div class="section-head"><h2>'+esc(t("featured"))+'</h2><a href="#guides">'+esc(t("all"))+' →</a></div>'+cards(["first-run","portal","bastions","end-fight-flow"].map(id=>ARTICLES.find(a=>a.id===id)))+'</section>';
   }
   function catalog(){
     const levels=["all","beginner","intermediate","advanced"];
     let filtered=level!=="all"?ARTICLES.filter(a=>a.level===level):ARTICLES;
     return '<div class="eyebrow">Java Edition 1.16.1</div><h1 class="article-title">'+esc(t("catalog"))+'</h1><p class="intro">'+esc(t("catalogDesc"))+'</p>'+'<div class="catalog-tools">'+levels.map(l=>'<button class="filter '+(level===l?"active":"")+'" data-level="'+l+'" aria-pressed="'+(level===l)+'">'+esc(l==="all"?t("allLevels"):levelText({level:l}))+'</button>').join("")+'</div><p class="subhead" style="margin-top:18px">'+esc(t("articleCount")(filtered.length))+'</p>'+GROUPS.map(g=>{let list=filtered.filter(a=>a.group===g.id);return list.length?'<section><h2 id="group-'+g.id+'">'+esc(txt(g))+'</h2>'+cards(list)+'</section>':""}).join("");
   }
+  function decisionFlow(a,ko){
+    if(!a.flow)return "";
+    const finishText=ko?"드래곤 처치 후 엔드 스플릿 종료":"Defeat the dragon and finish the End split";
+    const continueText=ko?"실패·포기 시 다음 단계":"If missed or skipped, continue";
+    return '<ol class="fight-flow" aria-label="'+esc(ko?"엔드파이트 판단 순서":"End fight decision order")+'">'+a.flow.map((step,i)=>{
+      const label=ko?step.ko:step.en,desc=ko?step.descKo:step.descEn;
+      const guide=step.link?ARTICLES.find(x=>x.id===step.link):null;
+      return '<li class="fight-flow-item'+(step.decision?' has-branch':'')+(step.finish?' finish':'')+'"><div class="fight-flow-row"><div class="fight-flow-step"><div class="fight-step-title"><span class="fight-step-index">'+(i+1)+'</span><strong>'+esc(label)+'</strong></div><p>'+esc(desc)+'</p>'+(guide?'<a class="fight-guide-link" href="'+href(guide)+'">'+esc(txt(guide))+' ↗</a>':'')+(step.decision?'<div class="fight-continue">'+esc(continueText)+' ↓</div>':'')+'</div>'+(step.decision?'<div class="fight-success"><strong>'+esc(ko?"성공 →":"Success →")+'</strong><span>'+esc(finishText)+'</span></div>':'')+'</div></li>';
+    }).join("")+'</ol><div class="fight-flow-complete">'+esc(finishText)+'</div>';
+  }
   function article(a){
     let i=ARTICLES.indexOf(a),prev=ARTICLES[i-1],next=ARTICLES[i+1],ko=language==="ko";
     const toc='<details class="inline-toc"><summary>'+esc(t("onPage"))+'</summary>'+a.sections.map((s,j)=>'<a href="#section-'+j+'" data-scroll="section-'+j+'">'+esc(s[ko?1:0])+'</a>').join("")+'<a href="#sources" data-scroll="sources">'+esc(t("source"))+'</a></details>';
-    let body=a.sections.map((s,j)=>'<section><h2 id="section-'+j+'">'+esc(s[ko?1:0])+'</h2>'+s[ko?3:2].map(p=>'<p>'+esc(p)+'</p>').join("")+'</section>').join("");
+    let body=a.sections.map((s,j)=>'<section><h2 id="section-'+j+'">'+esc(s[ko?1:0])+'</h2>'+s[ko?3:2].map(p=>'<p>'+esc(p)+'</p>').join("")+(j===0?decisionFlow(a,ko):"")+'</section>').join("");
     return '<div class="breadcrumb"><a href="#home">'+esc(t("home"))+'</a> / <a href="#guides">'+esc(t("guides"))+'</a> / '+esc(txt(group(a)))+'</div><div class="meta">'+tag(a)+'<span class="tag">Java 1.16.1</span></div><h1 class="article-title">'+esc(txt(a))+'</h1><p class="intro">'+esc(txt(a,"desc"))+'</p><div class="article-body">'+toc+(a.underResearch?'<div class="callout research"><strong>'+esc(t("review"))+'</strong><br>'+esc(t("reviewDesc"))+'</div>':"")+body+'<section id="sources" class="sources"><h2>'+esc(t("source"))+'</h2>'+a.sources.map(key=>{let s=SOURCES[key];return '<a href="'+esc(s[1])+'" target="_blank" rel="noreferrer">'+esc(s[0])+' ↗</a>'}).join("")+'</section></div><nav class="article-nav" aria-label="'+esc(t("guides"))+'">'+(prev?'<a href="'+href(prev)+'"><span>← '+esc(t("prev"))+'</span>'+esc(txt(prev))+'</a>':"<div></div>")+(next?'<a href="'+href(next)+'"><span>'+esc(t("next"))+' →</span>'+esc(txt(next))+'</a>':"")+'</nav>';
   }
   function outline(){

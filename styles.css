@@ -18,3 +18,21 @@ main{max-width:1040px;width:100%;min-width:0;padding:42px 48px 88px;margin:auto;
 
 /* Keep the expanded article headings reachable when the desktop outline is hidden. */
 .inline-toc{display:none;margin:0 0 24px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--surface)}.inline-toc summary{cursor:pointer;font-weight:700}.inline-toc a{display:block;padding:5px 0;color:var(--text);font-size:14px}.inline-toc a:hover{text-decoration:underline}@media(max-width:1230px){.inline-toc{display:block}}
+
+/* End-fight decision diagram: steps stay readable in either language or theme. */
+.article-body .fight-flow{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:24px}
+.article-body .fight-flow-item{position:relative;margin:0;min-width:0}
+.fight-flow-item:not(:last-child)::after{content:"↓";position:absolute;left:23px;bottom:-24px;height:24px;line-height:24px;color:var(--muted);font-size:17px;font-weight:700}
+.fight-flow-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch}
+.fight-flow-item.has-branch .fight-flow-row{grid-template-columns:minmax(0,1fr) minmax(132px,.35fr)}
+.fight-flow-step{min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:13px 16px}
+.fight-step-title{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--text)}
+.fight-step-index{background:var(--panel);border:1px solid var(--line);border-radius:50%;min-width:26px;width:26px;height:26px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.article-body .fight-flow-step p{color:var(--muted);font-size:14px;line-height:1.6;margin:7px 0 0;padding-left:36px;overflow-wrap:anywhere}
+.fight-guide-link{display:inline-block;margin:7px 0 0 36px;font-size:12px;font-weight:600}
+.fight-continue{border-top:1px solid var(--line);margin:11px 0 0;padding:9px 0 0 36px;color:var(--yellow);font-size:12px;font-weight:700}
+.fight-success{display:flex;flex-direction:column;justify-content:center;gap:5px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px;background:var(--accent-dim);font-size:13px;line-height:1.55;color:var(--text)}
+.fight-success strong{color:var(--accent)}
+.fight-flow-item.finish .fight-flow-step{border-color:var(--accent)}
+.fight-flow-complete{margin:12px 0 25px;background:var(--accent-dim);border:1px solid var(--line);border-radius:8px;padding:11px 16px;color:var(--accent);font-weight:700;text-align:center}
+@media(max-width:620px){.fight-flow-item.has-branch .fight-flow-row{grid-template-columns:minmax(0,1fr)}.fight-success{margin-left:32px}.fight-success strong{display:block}.article-body .fight-flow-step p{padding-left:0}.fight-guide-link{margin-left:0}.fight-continue{padding-left:0}.fight-flow-step{padding:12px}}
