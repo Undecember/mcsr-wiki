@@ -10,7 +10,7 @@ Bilingual Minecraft Java Edition 1.16.1 speedrunning knowledge base (Any% RSG-or
 
 ## Editorial conventions
 
-Every article should specify Minecraft Java Edition 1.16.1 and distinguish general technique guides from research hypotheses. Write original explanations; cite the relevant community guide, rules, source, or reproducible experiment. Where a technique depends on geometry or timing, document the test conditions and failure cases before claiming consistency.
+Every article should specify Minecraft Java Edition 1.16.1 and be placed in its relevant run stage. Use difficulty badges (beginner, intermediate, advanced); set `underResearch` for unverified hypotheses independently of difficulty. Write original explanations; cite the relevant community guide, rules, source, or reproducible experiment. Where a technique depends on geometry or timing, document the test conditions and failure cases before claiming consistency.
 
 새 문서는 영어/한국어 문단을 함께 작성하고, 재현 조건 및 출처를 기재합니다. 검증되지 않은 기법은 연구 상태로 표시합니다.
 

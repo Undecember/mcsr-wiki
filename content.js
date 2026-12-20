@@ -6,8 +6,7 @@ const GROUPS = [
   {id:"overworld",en:"Overworld",ko:"오버월드"},
   {id:"nether",en:"Nether",ko:"네더"},
   {id:"stronghold",en:"Stronghold",ko:"스트롱홀드"},
-  {id:"end",en:"The End",ko:"엔드"},
-  {id:"advanced",en:"Advanced & research",ko:"고급 기술 및 연구"}
+  {id:"end",en:"The End",ko:"엔드"}
 ];
 const SOURCES = {
  route:["1.16.1 RSG route overview (mcsr.info)","https://mcsr.info/speedrunning/route-overview"],
@@ -19,7 +18,7 @@ const SOURCES = {
  zero:["Zero-cycle tutorial — MCSR Wiki / doogile","https://www.youtube.com/watch?v=CSdkCmZ69RI"],
  mint:["Mint zero demonstration","https://www.youtube.com/watch?v=kHG2WQTqGyQ"]
 };
-const A = (id,group,level,en,ko,descEn,descKo,sections,sources) => ({id,group,level,en,ko,descEn,descKo,sections,sources});
+const A = (id,group,level,en,ko,descEn,descKo,sections,sources,underResearch=false) => ({id,group,level,en,ko,descEn,descKo,sections,sources,underResearch});
 const ARTICLES = [
  A("first-run","start","beginner","Your first speedrun","첫 스피드런","Learn the finishable 1.16.1 Any% route and prioritize consistency.","1.16.1 Any% 완주 루트와 안정적인 플레이를 익힙니다.",[
  ["The objective","목표",["In Any% random seed glitchless (RSG), a run starts in a new random world and ends by defeating the dragon and completing the category's finish condition. Check the current leaderboard rules before submitting a run.","Start with finishing worlds, not resetting for perfect seeds. Learn the inventory requirements of each phase and understand why each item matters."],["Any% 랜덤 시드 글리치리스(RSG)는 새로운 랜덤 월드에서 시작해 엔더 드래곤을 처치하고 해당 종목의 종료 조건을 충족하는 방식입니다. 기록 제출 전 최신 규칙을 확인하세요.","처음에는 완벽한 시드를 찾기보다 완주를 목표로 하세요. 각 구간에 필요한 아이템과 수집 이유를 이해하는 것이 중요합니다."]],
@@ -30,6 +29,10 @@ const ARTICLES = [
  ["Version and category","버전 및 종목",["Install Java Edition 1.16.1 in a dedicated instance. Record your exact category and use the current rules to determine allowed settings, modifications, resource packs and external tools.","Rules change independently of Minecraft versions. Do not assume a mod or exploit used in a practice video is legal in a leaderboard submission."],["Java Edition 1.16.1 전용 인스턴스를 준비합니다. 종목별 최신 규칙에서 허용 설정, 모드, 리소스팩 및 외부 프로그램을 확인합니다.","마인크래프트 버전과 별개로 규칙은 변경될 수 있습니다. 연습 영상의 모드나 기법이 기록 제출에서도 허용된다고 가정하면 안 됩니다."]],
  ["Timing and review","타이밍과 복기",["Record splits at major transitions and compare them only when the run category and timing method match. Save recordings to identify avoidable pauses, unnecessary inventory movement and missed cues."],["주요 구간 전환마다 스플릿을 기록하고 종목과 타이밍 방식이 같은 기록끼리 비교합니다. 녹화 영상을 통해 불필요한 정지, 인벤토리 조작, 놓친 시각적 신호를 파악하세요."]]
  ],["rules","guide"]),
+ A("practice","start","advanced","Practice design & run review","연습 설계와 런 복기","Transform failures into targeted, measurable training sessions.","실패를 목표가 뚜렷한 측정 가능한 연습으로 바꿉니다.",[
+ ["Build a drill","구간 연습 설계",["Choose one specific execution goal: portal, bastion exit, blaze kill, triangle measurement, stronghold navigation or dragon fight. Keep the world and starting equipment fixed for the first trials.","Measure success rate and completion time, not only your best attempt. Once execution is stable, introduce varied starts and constraints."],["포탈 제작, 보루 탈출, 블레이즈 처치, 삼각측량, 스트롱홀드 탐색, 드래곤 전투 중 하나의 구체적인 과제를 선택합니다. 첫 실험은 월드와 시작 장비를 고정합니다.","최고 기록뿐 아니라 성공률과 완주 시간을 측정합니다. 기술이 안정되면 다양한 시작 조건과 제약을 추가합니다."]],
+ ["Review runs","실전 복기",["Separate routing decisions from execution mistakes. Ask whether each delay was predictable beforehand or caused by unfamiliar terrain. Improve the specific decision or mechanical skill instead of attributing all differences to luck."],["루트 판단과 실행 실수를 구분하세요. 지연이 사전에 예상 가능했는지 또는 낯선 지형 때문인지 확인합니다. 모든 차이를 운으로 돌리지 말고 특정 판단 및 기술을 개선합니다."]]
+ ],["route","guide","rules"]),
  A("spawn","overworld","beginner","Spawn reading & early resources","스폰 판단 및 초반 자원","Recognize useful starts and form a short plan before committing.","유용한 스폰 조건을 판단하고 짧은 루트를 계획합니다.",[
  ["Scan the spawn","스폰 확인",["Look for villages, shipwrecks, exposed ruined portals, desert temples, surface lava and reachable ocean structures. Compare the distance to useful loot against the likelihood of assembling a portal.","Do not treat a single structure as a complete start. Check how you will acquire missing iron, food, wood, water and a way to ignite the portal."],["마을, 난파선, 폐허 포탈, 사막 피라미드, 지표 용암, 접근 가능한 해양 구조물을 확인합니다. 이동 거리와 포탈 재료 확보 가능성을 비교하세요.","구조물 하나만으로 좋은 스폰이라고 단정하지 말고 부족한 철, 음식, 나무, 물, 포탈 점화 방법까지 고려합니다."]],
  ["Inventory priorities","인벤토리 우선순위",["Keep an iron pickaxe plan for bastion gold; retain food and blocks for Nether movement. Beds collected early can reduce the string needed later, but collecting too many can cost time."],["보루 금 블록 채굴용 철 곡괭이를 준비하고 네더 이동용 음식과 블록을 남깁니다. 미리 확보한 침대만큼 네더에서 필요한 실이 줄지만 지나치게 모으면 시간이 손해입니다."]]
@@ -78,16 +81,12 @@ const ARTICLES = [
  ["What changes","차이점",["Zero-cycling aims to defeat the dragon before its first normal perch. It trades a potentially faster End fight for more demanding execution and geometry-dependent setups.","Select a setup appropriate to the island rather than assuming every tower height and approach works with the same setup. Watch the dragon's head movement closely."],["제로사이클은 드래곤의 첫 정상 착지 이전에 처치하는 것을 목표로 합니다. 더 빠른 전투를 기대할 수 있지만 실행 난이도와 지형 의존성이 높습니다.","모든 타워 높이와 접근 방향에 같은 세팅이 적용된다고 가정하지 말고 섬에 맞는 세팅을 선택합니다. 드래곤 머리의 움직임을 주의 깊게 관찰하세요."]],
  ["Training progression","연습 과정",["Start with a documented setup in a repeatable training map. Practice the pearl trajectory, standing height and timing separately, then combine them. Track successes and distinct failure modes for each geometry."],["재현 가능한 연습 맵에서 문서화된 세팅을 먼저 익힙니다. 진주 궤적, 위치 높이, 폭발 타이밍을 개별적으로 연습한 후 결합하세요. 지형별 성공률과 실패 유형을 기록합니다."]]
  ],["zero"]),
- A("mint-zero","advanced","research","Mint zero: irregular nodes","민트 제로: 불규칙 노드","Research questions for low 1/8 nodes and alternative approaches.","낮은 1/8 노드와 대체 접근 방법에 대한 연구 항목입니다.",[
+ A("mint-zero","end","advanced","Mint zero: irregular nodes","민트 제로: 불규칙 노드","Research questions for low 1/8 nodes and alternative approaches.","낮은 1/8 노드와 대체 접근 방법에 대한 연구 항목입니다.",[
  ["Research scope","연구 범위",["Investigate why a regular Mint zero setup stops working when one or both 1/8 nodes are low. Record tower layout, node heights, approach direction, crystal state, and the dragon phase for each trial.","Possible variables include the selected initial target, timing of exposure and the maximum vertical clearance achieved before the attack. These are hypotheses, not a confirmed alternate setup."],["1/8 노드 하나 또는 둘 다 낮아 일반 민트 제로 세팅이 작동하지 않는 경우를 조사합니다. 실험마다 타워 구성, 노드 높이, 접근 방향, 크리스탈 상태, 드래곤 페이즈를 기록합니다.","초기 목표 선택, 플레이어 노출 타이밍, 공격 전 도달 높이 등이 가능 변수입니다. 이는 가설이며 검증된 대체 세팅이 아닙니다."]],
  ["Controlled trials","통제 실험",["Use a fixed world per layout and change one parameter at a time. Compare the regular setup with alternate nearby high nodes. Record the complete trajectory rather than only success or failure; verify target selection against version-specific code or instrumentation."],["지형별 고정 월드를 사용하고 한 번에 하나의 변수만 변경합니다. 일반 세팅과 주변 높은 대체 노드를 비교하며 성공 여부뿐만 아니라 전체 비행 궤적을 기록합니다. 목표 선택을 해당 버전 코드 또는 계측으로 검증하세요."]]
- ],["mint","zero"]),
- A("pearl-clip","advanced","research","Pearl clipping & overhangs","진주 클립 및 오버행","A controlled way to investigate collision-dependent pearl clips.","충돌 조건에 따라 달라지는 진주 클립 연구 방법입니다.",[
+ ],["mint","zero"],true),
+ A("pearl-clip","end","advanced","Pearl clipping & overhangs","진주 클립 및 오버행","A controlled way to investigate collision-dependent pearl clips.","충돌 조건에 따라 달라지는 진주 클립 연구 방법입니다.",[
  ["Variables to isolate","분리할 변수",["Record pitch, yaw, player position, jumping and sneaking state, target block shape, ceiling geometry and back-wall placement. A successful pitch on one overhang is not proof it works on another.","Compare crouched and uncrouched throws with otherwise identical conditions. Track whether the resulting clip leaves you inside a block, above the obstacle, or on the wrong side."],["피치, 요, 플레이어 위치, 점프 및 웅크리기 상태, 목표 블록 형태, 천장 지형, 뒤쪽 벽을 기록합니다. 한 오버행에서 성공한 피치가 다른 지형에도 적용된다는 증거는 아닙니다.","다른 조건을 동일하게 유지하면서 웅크린 상태와 그렇지 않은 상태를 비교합니다. 블록 내부에 갇혔는지, 장애물 위로 올라갔는지, 잘못된 쪽에 도달했는지를 기록합니다."]],
  ["Test protocol","실험 절차",["Use a repeatable practice arena and save exact start positions. Sweep pitch around a known workable range and vary yaw separately. Compare holding jump with repeated taps and include the flat-ceiling/back-wall case.","Publish successful conditions and failure rates together. Do not label a method mechanically consistent until the conditions reproduce across multiple layouts."],["반복 가능한 연습 공간에서 정확한 시작 위치를 저장합니다. 성공 가능 범위 주변 피치를 변화시키고 요는 별도로 바꿉니다. 점프를 누르고 있는 경우와 반복 입력을 비교하며 평평한 천장 및 뒤쪽 벽 조건도 포함합니다.","성공 조건과 실패율을 함께 기록합니다. 여러 지형에서 재현되기 전까지 기법이 기계적으로 안정적이라고 단정하지 않습니다."]]
- ],["zero","rules"]),
- A("practice","advanced","intermediate","Practice design & run review","연습 설계와 런 복기","Transform failures into targeted, measurable training sessions.","실패를 목표가 뚜렷한 측정 가능한 연습으로 바꿉니다.",[
- ["Build a drill","구간 연습 설계",["Choose one specific execution goal: portal, bastion exit, blaze kill, triangle measurement, stronghold navigation or dragon fight. Keep the world and starting equipment fixed for the first trials.","Measure success rate and completion time, not only your best attempt. Once execution is stable, introduce varied starts and constraints."],["포탈 제작, 보루 탈출, 블레이즈 처치, 삼각측량, 스트롱홀드 탐색, 드래곤 전투 중 하나의 구체적인 과제를 선택합니다. 첫 실험은 월드와 시작 장비를 고정합니다.","최고 기록뿐 아니라 성공률과 완주 시간을 측정합니다. 기술이 안정되면 다양한 시작 조건과 제약을 추가합니다."]],
- ["Review runs","실전 복기",["Separate routing decisions from execution mistakes. Ask whether each delay was predictable beforehand or caused by unfamiliar terrain. Improve the specific decision or mechanical skill instead of attributing all differences to luck."],["루트 판단과 실행 실수를 구분하세요. 지연이 사전에 예상 가능했는지 또는 낯선 지형 때문인지 확인합니다. 모든 차이를 운으로 돌리지 말고 특정 판단 및 기술을 개선합니다."]]
- ],["route","guide","rules"])
+ ],["zero","rules"],true)
 ];
