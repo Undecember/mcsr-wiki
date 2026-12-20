@@ -14,3 +14,7 @@ main{max-width:1040px;width:100%;min-width:0;padding:42px 48px 88px;margin:auto;
 
 /* Show the difficulty distinction within the subject navigation. */
 .nav-group a .tag.advanced{display:inline-block;margin-left:5px;padding:1px 4px;font-size:9px;vertical-align:middle;white-space:nowrap}
+
+
+/* Keep the expanded article headings reachable when the desktop outline is hidden. */
+.inline-toc{display:none;margin:0 0 24px;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--surface)}.inline-toc summary{cursor:pointer;font-weight:700}.inline-toc a{display:block;padding:5px 0;color:var(--text);font-size:14px}.inline-toc a:hover{text-decoration:underline}@media(max-width:1230px){.inline-toc{display:block}}

@@ -1,6 +1,6 @@
 /* Each section is [heading EN, heading KO, paragraphs EN[], paragraphs KO[]].
- * Sources are external references, not reproduced content. Research entries are
- * hypotheses/experiment plans rather than validated execution recipes. */
+ * Sources are external references, not reproduced content. Research-status entries distinguish source-checked mechanics, community setups and untested hypotheses.
+ * Detailed bilingual strategy additions are in strategy-details.js. */
 const GROUPS = [
   {id:"start",en:"Getting started",ko:"시작하기"},
   {id:"overworld",en:"Overworld",ko:"오버월드"},
@@ -90,3 +90,4 @@ const ARTICLES = [
  ["Test protocol","실험 절차",["Use a repeatable practice arena and save exact start positions. Sweep pitch around a known workable range and vary yaw separately. Compare holding jump with repeated taps and include the flat-ceiling/back-wall case.","Publish successful conditions and failure rates together. Do not label a method mechanically consistent until the conditions reproduce across multiple layouts."],["반복 가능한 연습 공간에서 정확한 시작 위치를 저장합니다. 성공 가능 범위 주변 피치를 변화시키고 요는 별도로 바꿉니다. 점프를 누르고 있는 경우와 반복 입력을 비교하며 평평한 천장 및 뒤쪽 벽 조건도 포함합니다.","성공 조건과 실패율을 함께 기록합니다. 여러 지형에서 재현되기 전까지 기법이 기계적으로 안정적이라고 단정하지 않습니다."]]
  ],["zero","rules"],true)
 ];
+
