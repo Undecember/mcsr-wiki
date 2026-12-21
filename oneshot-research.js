@@ -116,32 +116,39 @@ function oneshotResearchGraphics(yaw,ko,esc){
 }
 function oneshotBonkDiagram(ko,esc){
   const L=(en,kr)=>ko?kr:en;
-  const W=660,H=382,cx=330,cy=190,S=2.55;
-  let g='<rect width="660" height="382" fill="#111c1b" rx="10"/><g font-family="system-ui,sans-serif" font-size="14" fill="#eaf3ec">';
-  const pt=(x,z)=>[cx+x*S,cy+z*S];
+  const W=660,H=442,cx=330,cy=136,S=2.55;
+  let g='<rect width="'+W+'" height="'+H+'" fill="#111c1b" rx="10"/><g font-family="system-ui,sans-serif" font-size="14" fill="#eaf3ec">';
+  const pt=(x,z)=>[cx-z*S,cy+x*S]; // Spawn (+X) below; Z is horizontal.
   const txt=(x,y,t,attr="")=>'<text x="'+x+'" y="'+y+'" '+attr+'>'+esc(t)+'</text>';
   const ln=(p,q,col,attr="")=>'<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+col+'" '+attr+'/>';
-  g+='<rect x="'+(cx-10)+'" y="48" width="20" height="286" rx="7" fill="#8fe6ac" opacity=".12"/>';
-  g+=ln([48,cy],[612,cy],"#72817e",'stroke-dasharray="5 5"')+ln([cx,43],[cx,337],"#72817e",'stroke-dasharray="5 5"');
-  g+=txt(cx,31,"−Z",'text-anchor="middle" font-weight="700"')+txt(cx,365,"+Z",'text-anchor="middle" font-weight="700"')+txt(18,cy+5,"−X")+txt(641,cy+5,"+X",'text-anchor="end"');
+  g+='<rect x="187" y="'+(cy-10)+'" width="286" height="20" rx="7" fill="#8fe6ac" opacity=".12"/>';
+  g+=ln([187,cy],[473,cy],"#72817e",'stroke-dasharray="5 5"')+ln([cx,18],[cx,391],"#72817e",'stroke-dasharray="5 5"');
+  g+=txt(cx,16,L("W / −X","서 / −X"),'text-anchor="middle" font-weight="700"')+txt(18,cy+5,L("S / +Z","남 / +Z"))+txt(642,cy+5,L("N / −Z","북 / −Z"),'text-anchor="end"');
   for(let i=0;i<10;i++){
     const a=2*(-Math.PI+Math.PI/10*i),x=Math.floor(42*Math.cos(a)),z=Math.floor(42*Math.sin(a)),[px,py]=pt(x+.5,z+.5);
     g+='<circle cx="'+px+'" cy="'+py+'" r="10" fill="#433652" stroke="#bc9af6" stroke-width="1.5"/>';
   }
-  g+='<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="#eaf3ec"/>'
-  const arrow=(p,q,col)=>ln(p,q,col,'stroke-width="3"')+'<path d="M '+q[0]+' '+q[1]+' l '+(p[0]===q[0]?-6:-10)+' '+(p[0]===q[0]?10:-6)+' l '+(p[0]===q[0]?12:0)+' '+(p[0]===q[0]?0:12)+' Z" fill="'+col+'"/>';
-  g+=arrow([cx+8,cy],[cx+96,cy],"#f4a79e")+arrow([cx,cy-8],[cx,76],"#8fe6ac");
-  const [b1,b2]=pt(42.5,.5);g+=ln([b1-7,b2-7],[b1+7,b2+7],"#ffd28b",'stroke-width="3"')+ln([b1+7,b2-7],[b1-7,b2+7],"#ffd28b",'stroke-width="3"');
-  g+=txt(450,145,L("X-dominant: tower risk","X축 우세: 타워 충돌 위험"),'fill="#f4a79e" font-size="13" font-weight="700"')+ln([450,151],[b1,b2-13],"#f4a79e",'stroke-dasharray="3 4"');
-  g+=txt(350,64,L("Z corridor near X=0","X≈0의 Z축 통로"),'fill="#8fe6ac" font-size="13" font-weight="700"');
+  g+='<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="#eaf3ec"/>';
+  const arrow=(p,q,col)=>{
+    const a=Math.atan2(q[1]-p[1],q[0]-p[0]),d=10;
+    return ln(p,q,col,'stroke-width="3"')+'<path d="M '+q[0]+' '+q[1]+' L '+(q[0]-d*Math.cos(a-.5))+' '+(q[1]-d*Math.sin(a-.5))+' L '+(q[0]-d*Math.cos(a+.5))+' '+(q[1]-d*Math.sin(a+.5))+' Z" fill="'+col+'"/>';
+  };
+  g+=arrow([cx,cy+8],[cx,cy+96],"#f4a79e")+arrow([cx+8,cy],[cx+114,cy],"#8fe6ac");
+  const cross=(x,y,col)=>ln([x-7,y-7],[x+7,y+7],col,'stroke-width="3"')+ln([x+7,y-7],[x-7,y+7],col,'stroke-width="3"');
+  const [b1,b2]=pt(42.5,.5);g+=cross(b1,b2,"#ffd28b");
+  g+=txt(385,262,L("X-dominant: tower risk","X축 우세: 타워 충돌 위험"),'fill="#f4a79e" font-size="13" font-weight="700"')+ln([380,257],[b1+12,b2+2],"#f4a79e",'stroke-dasharray="3 4"');
+  g+=txt(486,cy+30,L("Z corridor near X=0","X≈0의 Z축 통로"),'fill="#8fe6ac" font-size="13" font-weight="700"')+ln([480,cy+22],[468,cy+6],"#8fe6ac",'stroke-dasharray="3 4"');
   // A second-axis collision remains possible if the first Z leg ends inside the ring.
   const corner=pt(0,24.5),other=pt(33.5,24.5);
-  g+=ln([cx,cy+8],corner,"#ffd28b",'stroke-width="2.5" stroke-dasharray="5 4"')+ln(corner,[other[0]-10,other[1]],"#ffd28b",'stroke-width="2.5" stroke-dasharray="5 4"');
-  g+=ln([other[0]-6,other[1]-6],[other[0]+6,other[1]+6],"#ffd28b",'stroke-width="2.5"')+ln([other[0]+6,other[1]-6],[other[0]-6,other[1]+6],"#ffd28b",'stroke-width="2.5"');
-  g+=txt(445,281,L("Short Z leg → X collision","짧은 Z 이동 → X축 충돌"),'fill="#ffd28b" font-size="13" font-weight="700"')+ln([445,274],[other[0]+8,other[1]+6],"#ffd28b",'stroke-dasharray="3 4"');
-  g+=txt(18,351,L("Tower centers are exact; footprints / paths schematic.","타워 중심은 실제 좌표 · 반경 및 경로는 개략도"),'font-size="11" fill="#b1c7bc"');
+  g+=ln([cx-8,cy],corner,"#ffd28b",'stroke-width="2.5" stroke-dasharray="5 4"')+ln(corner,[other[0],other[1]-10],"#ffd28b",'stroke-width="2.5" stroke-dasharray="5 4"');
+  g+=cross(...other,"#ffd28b");
+  g+=txt(20,284,L("Short Z leg → X collision","짧은 Z 이동 → X축 충돌"),'fill="#ffd28b" font-size="13" font-weight="700"')+ln([193,271],[other[0]-8,other[1]+9],"#ffd28b",'stroke-dasharray="3 4"');
+  const [sx,sy]=pt(100,0);
+  g+='<rect x="'+(sx-6.375)+'" y="'+(sy-6.375)+'" width="12.75" height="12.75" fill="#43354f" stroke="#bc9af6" stroke-width="2"/>';
+  g+=txt(sx,sy+22,L("Spawn platform · E / +X","스폰 플랫폼 · 동 / +X"),'text-anchor="middle" font-weight="700"')+txt(sx,sy+37,"(100, 0)",'text-anchor="middle" font-size="11" fill="#b1c7bc"');
+  g+=txt(18,340,L("Tower centers are exact; footprints / paths schematic.","타워 중심은 실제 좌표 · 반경 및 경로는 개략도"),'font-size="11" fill="#b1c7bc"');
   g+='</g>';
-  return '<svg class="end-diagram-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(L("Potential X-first tower collision versus Z corridor","X축 우선 이동의 타워 충돌 위험과 Z축 통로"))+'" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>';
+  return '<svg class="end-diagram-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(L("Spawn-oriented view of potential X-first tower collision versus Z corridor","스폰 기준 평면도: X축 우선 이동의 타워 충돌 위험과 Z축 통로"))+'" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>';
 }
 // Local wing/tail basis, drawn for a cardinal yaw. The 1.75-block residual
 // has magnitude < 2, so its component along every world axis is < 2 too.
@@ -195,3 +202,4 @@ if(typeof document!=="undefined"){
   document.addEventListener("input",e=>{if(e.target.id==="osa-yaw")updateOneShotResearchYaw(e.target.value)});
   document.addEventListener("click",e=>{const b=e.target.closest?.("[data-osa-yaw]");if(b)updateOneShotResearchYaw(b.dataset.osaYaw)});
 }
+

@@ -143,20 +143,22 @@ function renderPracticeVisual(key,a,ko,esc){
       return fig(L("Build profile · northern setup","설치 단면 · 북쪽 셋업"),svg(540,329,L("Z/Y section: temporary support at Z −1 H+3, permanent obsidian at Z −1 H+4, bedrock pillar at Z 0 H through H+3","Z/Y 단면: 임시 받침 Z−1 H+3, 흑요석 Z−1 H+4, 중앙 기반암 Z0 H~H+3"),g),L("X=0 section. The obsidian is one block higher than the highest bedrock and adjacent to it horizontally, not on top of the pillar. Mirror for a southern setup. H is the portal/rim layer.","X=0 단면입니다. 흑요석은 최고 기반암보다 한 칸 높고 수평으로 옆 한 칸에 위치합니다. 남쪽 셋업은 대칭 적용합니다. H는 포탈·테두리 블록의 Y입니다."));
     }
     case "one-wait-map":{
-      const cx=270,cy=139,S=1.6;
+      const cx=270,cy=134,S=1.6,pt=(x,z)=>[cx-z*S,cy+x*S];
       g+=c(cx,cy,111,"none",C.grid,'stroke-width="1.5" stroke-dasharray="4 5"');
-      g+=ln(cx-125,cy,cx+125,cy,C.grid)+ln(cx,cy-119,cx,cy+119,C.grid);
-      g+=r(cx-10,cy-10,20,20,"#77837e",C.white,'rx="3"')+r(cx-9,cy-25,18,15,C.obs,C.purple,'stroke-width="2" rx="2"');
-      g+=c(cx,cy+102,8,C.green)+ar(cx,cy+88,cx,cy+16,C.green,true);
-      g+=ar(cx,cy-96,cx,cy-30,C.purple); 
-      g+=t(cx,16,L("N · −Z","북 · −Z"),mid+' '+bold)+t(cx,274,L("S · +Z","남 · +Z"),mid+' '+bold);
-      g+=t(291,49,L("Likely approach","착지 접근 유도"),'fill="'+C.purple+'" '+bold);
-      g+=t(292,114,L("North obsidian","북쪽 흑요석"),'fill="'+C.purple+'" '+bold);
-      g+=t(293,153,L("Fountain","둥지"),bold);
-      g+=t(291,226,L("Return on landing cue","착지 포착 후 복귀"),'fill="'+C.green+'" '+bold);
-      g+=t(291,248,L("Wait ~60–70 blocks","약 60~70블록 대기"),'fill="'+C.green+'" '+bold);
-      g+=t(121,143,L("W","서쪽"),mid+' '+sm)+t(419,143,L("E","동쪽"),mid+' '+sm);
-      return fig(L("Wait opposite the placement block","흑요석 반대편 대기"),svg(540,286,L("North obsidian at fountain; wait south, dragon approaches from north and player returns to center","북쪽에 흑요석, 남쪽에서 대기, 북쪽 접근 유도 및 복귀"),g),L("Route schematic, not a guaranteed flight path or scale drawing. Reverse N/S for the south setup.","예상 동선을 표시한 개략도입니다. 확정 비행 경로 또는 실제 축척은 아닙니다. 남쪽 셋업은 남북 반전합니다."));
+      g+=ln(cx-125,cy,cx+125,cy,C.grid)+ln(cx,cy-116,cx,cy+165,C.grid);
+      g+=r(cx-10,cy-10,20,20,"#77837e",C.white,'rx="3"')+r(cx+10,cy-9,15,18,C.obs,C.purple,'stroke-width="2" rx="2"');
+      g+=c(cx-102,cy,8,C.green)+ar(cx-88,cy,cx-16,cy,C.green,true);
+      g+=ar(cx+96,cy,cx+30,cy,C.purple);
+      g+=t(cx,14,L("W · −X","서 · −X"),mid+' '+bold);
+      g+=t(16,cy+5,L("S · +Z","남 · +Z"),bold)+t(524,cy+5,L("N · −Z","북 · −Z"),'text-anchor="end" '+bold);
+      g+=t(362,cy-37,L("Likely approach","착지 접근 유도"),mid+' fill="'+C.purple+'" '+bold);
+      g+=t(315,cy+33,L("North obsidian","북쪽 흑요석"),mid+' fill="'+C.purple+'" '+bold)+ln(301,cy+22,cx+18,cy+10,C.purple,'stroke-dasharray="3 3"');
+      g+=t(cx,cy-18,L("Fountain","둥지"),mid+' '+bold);
+      g+=t(171,cy+35,L("Return on landing cue","착지 포착 후 복귀"),mid+' fill="'+C.green+'" '+bold);
+      g+=t(171,cy-21,L("Wait ~60–70 blocks","약 60~70블록 대기"),mid+' fill="'+C.green+'" '+bold);
+      const [sx,sy]=pt(100,0);
+      g+=r(sx-5,sy-5,10,10,C.obs,C.purple,'stroke-width="2"')+t(sx,sy+22,L("Spawn platform · E / +X","스폰 플랫폼 · 동 / +X"),mid+' '+bold)+t(sx,sy+37,"(100, 0)",mid+' '+sm);
+      return fig(L("Wait opposite the placement block","흑요석 반대편 대기"),svg(540,342,L("Spawn-oriented view: north obsidian at right; wait south at left, dragon approaches from north and player returns to center","스폰 기준 평면도: 오른쪽(북쪽)에 흑요석, 왼쪽(남쪽)에서 대기, 북쪽 접근 유도 및 복귀"),g),L("Viewed from spawn toward the fountain. Route schematic, not a guaranteed flight path or exact scale. Reverse N/S for the south setup.","스폰 플랫폼에서 둥지를 바라보는 방향입니다. 예상 동선의 개략도이며 확정 비행 경로 또는 정확한 축척은 아닙니다. 남쪽 셋업은 좌우(남북)를 반전합니다."));
     }
     case "one-bed-plan":{
       // X/Z at bed layer H+4; marker is on the lower standing floor.
@@ -216,14 +218,22 @@ function renderPracticeVisual(key,a,ko,esc){
     }
     case "bed-loop":return fig(L("Blast timing loop","폭발 타이밍 루프"),flow([[L("Ready","준비"),L("Place explosive","폭발물 설치")],[L("Watch","관찰"),L("Head close + exposed","머리 접근·노출")],[L("Blast","폭발"),L("Shield yourself","실드로 보호")],[L("Reassess","재판단"),L("Repeat or stop","반복 또는 중단")]]));
     case "zero-nodes":{
-      const cx=270,cy=148,S=2.65;const pt=(x,z)=>[cx+x*S,cy+z*S];
+      const cx=270,cy=137,S=2.35;const pt=(x,z)=>[cx-z*S,cy+x*S];
+      g+=ln(cx-127,cy,cx+127,cy,C.grid)+ln(cx,cy-121,cx,cy+235,C.grid);
       for(let i=0;i<10;i++){const an=2*(-Math.PI+Math.PI/10*i),x=Math.floor(42*Math.cos(an)),z=Math.floor(42*Math.sin(an)),p=pt(x+.5,z+.5);g+=c(...p,7,"#493e5b",C.purple)}
-      g+=ln(cx-135,cy,cx+135,cy,C.grid)+ln(cx,cy-135,cx,cy+135,C.grid)+c(cx,cy,5,C.white);
+      g+=c(cx,cy,5,C.white);
       const routes=[[[42,0],[28,-29],C.green,"7/8"],[[42,0],[20,0],C.gold,"1/8"],[[-42,-1],[-29,28],C.green,"7/8"],[[-42,-1],[-20,0],C.gold,"1/8"]];
-      for(const [from,to,col,label] of routes){const [x1,y1]=pt(...from),[x2,y2]=pt(...to);g+=ar(x1,y1,x2,y2,col,label==="1/8")+c(x2,y2,5,col);g+=t(x2+(to[0]>0?10:-10),y2+(label==="1/8"?-10:5),label,'text-anchor="'+(to[0]>0?"start":"end")+'" fill="'+col+'" '+bold)}
-      for(const [x,z] of [[28,-29],[20,0],[-29,28],[-20,0]]){const [px,py]=pt(x,z);g+=t(px,py+(z<0?-13:18),"("+x+", "+z+")",mid+' '+sm)}
-      g+=t(cx,21,L("N / −Z","북 / −Z"),mid+' '+bold)+t(cx,289,L("S / +Z","남 / +Z"),mid+' '+bold)+t(16,cy+4,L("West","서쪽"),bold)+t(524,cy+4,L("East","동쪽"),'text-anchor="end" '+bold);
-      return fig(L("Typical opening branches","일반 오프닝 분기"),svg(540,307,L("East and west opening branches with 7/8 and 1/8 node coordinates","동서쪽 오프닝 7/8 및 1/8 노드 좌표"),g),L("Horizontal node points only; height and player setup positions are separate.","수평 노드 좌표입니다. 높이 및 플레이어 셋업 위치는 별도로 판단합니다."));
+      for(const [from,to,col,label] of routes){
+        const [x1,y1]=pt(...from),[x2,y2]=pt(...to),dir=to[0]>0?1:-1;
+        g+=ar(x1,y1,x2,y2,col,label==="1/8")+c(x2,y2,5,col);
+        const dx=label==="1/8"?12:dir*12,anchor=dx>0?"start":"end";
+        g+=t(x2+dx,y2-4,label,'text-anchor="'+anchor+'" fill="'+col+'" '+bold);
+        g+=t(x2+dx,y2+12,"("+to[0]+", "+to[1]+")",'text-anchor="'+anchor+'" '+sm);
+      }
+      g+=t(cx,16,L("W / −X","서 / −X"),mid+' '+bold)+t(16,cy+4,L("S / +Z","남 / +Z"),bold)+t(524,cy+4,L("N / −Z","북 / −Z"),'text-anchor="end" '+bold);
+      const [sx,sy]=pt(100,0);
+      g+=r(sx-5.875,sy-5.875,11.75,11.75,C.obs,C.purple,'stroke-width="2"')+t(sx,sy+22,L("Spawn platform · E / +X","스폰 플랫폼 · 동 / +X"),mid+' '+bold)+t(sx,sy+37,"(100, 0)",mid+' '+sm);
+      return fig(L("Typical opening branches","일반 오프닝 분기"),svg(540,418,L("Spawn-oriented east and west opening branches with 7/8 and 1/8 node coordinates","스폰 기준 동서쪽 오프닝 7/8 및 1/8 노드 좌표"),g),L("Viewed from spawn toward the fountain; coordinates are world X,Z. Horizontal node points only; height and player setup positions are separate.","스폰 플랫폼에서 둥지를 바라보는 방향이며 좌표는 실제 X,Z입니다. 수평 노드 좌표이므로 높이 및 플레이어 셋업 위치는 별도로 판단합니다."));
     }
     case "zero-setup":return fig(L("Setup selector","셋업 선택 순서"),flow([[L("Tower","타워"),L("East / west, height","동·서, 높이")],[L("Branch","분기"),"7/8 · 1/8"],[L("Variant","변형"),L("Front / back / side","프론트·백·사이드")],[L("Placement","배치"),L("Standing Y + orientation","스탠딩 Y·방향")]])+'<div class="pg-diagram-links">'+sourceLink("zeroSheet",L("Open setup coordinates table","셋업 좌표 표 열기"))+'</div>',L("Hybrid beds are N/S; Modern beds E/W. Do not mix setups.","Hybrid는 남북 축, Modern은 동서 축. 서로 다른 셋업을 혼용하지 않습니다."));
     case "mint-node":{
