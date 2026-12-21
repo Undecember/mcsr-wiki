@@ -3,11 +3,10 @@
  * or third-party illustrations are copied. */
 Object.assign(SOURCES,{
   podiumCode:code161("EndPodiumFeature — exit fountain geometry","world/level/levelgen/feature/EndPodiumFeature"),
-  bmwShort:["BMW Jumpshot Tutorial in under a min — setup at 0:19 / alignment at 0:27","https://www.youtube.com/watch?v=GknMmq4tAxU&t=19s"],
   shotResearch:["Damageless oneshot community technical notes — diagrams and December top-obsidian correction","https://docs.google.com/document/d/151DKIdvcX0iMTdf58IUDJj0Ssfb_W2MRQNMJelbwG6E/edit"]
 });
 ARTICLES.find(a=>a.id==="half-bow").sources.push("spikeCode","podiumCode");
-ARTICLES.find(a=>a.id==="one-shot").sources.push("podiumCode","bmwShort","shotResearch");
+ARTICLES.find(a=>a.id==="one-shot").sources.push("podiumCode","shotResearch");
 
 /* Renderer uses the caller's language and escaped text. */
 function renderEndDiagrams(a,section,ko,esc){
@@ -157,27 +156,14 @@ function renderEndDiagrams(a,section,ko,esc){
     g+=tx(cx,185,desc,middle+' font-size="12" fill="'+C.green+'" font-weight="700"')+tx(cx,201,L("1 square = 1 texture pixel","한 칸 = 텍스처 1픽셀"),middle+' font-size="10" fill="'+C.muted+'"');
     return '<div class="end-aim-case"><strong>'+esc(title)+'</strong>'+svg(W,H,title,g)+'</div>';
   }
-  function bmwAim(){
-    const W=440,H=245,cx=220,cy=108,S=63;
-    let g='';
-    // Schematic four-pixel junction, deliberately not a copy of the texture.
-    for(let i=-1;i<=0;i++)for(let j=-1;j<=0;j++)g+=rect(cx+i*S,cy+j*S,S,S,(i===j?'#495c58':'#283c39'),'#89a29a','stroke-width="1.5"');
-    g+=line(cx-22,cy,cx+22,cy,C.green,'stroke-width="2.5"')+line(cx,cy-22,cx,cy+22,C.green,'stroke-width="2.5"')+circle(cx,cy,5,C.green,'stroke="'+C.bg+'" stroke-width="1.5"');
-    g+=arrow(327,36,cx+3,cy-4,C.yellow);
-    g+=tx(333,24,L("Aim here","조준점"),'font-weight="700" fill="'+C.yellow+'" text-anchor="middle"');
-    g+=tx(cx,191,L("Intersection of the four texture pixels","텍스처 4픽셀이 만나는 접점"),middle+' '+label);
-    g+=tx(cx,216,L("Schematic only — compare the actual BMW pattern in-game","개념도 — 실제 BMW 패턴은 인게임에서 확인"),middle+' '+thin);
-    return svg(W,H,L("BMW alignment: crosshair at the junction of four texture pixels, schematic not a reproduced texture","BMW 정렬: 텍스처 4픽셀의 접점에 크로스헤어를 놓는 개념도"),g);
-  }
   if(a.id==="half-bow"){
     if(section===2)return cap(L("Shooting height and aim","사격 높이와 조준"),L("Example only: three ordinary blocks on level endstone. The required elevation and bow aim vary with terrain and the target crystal; the curve is illustrative, not a calibrated trajectory.","예시: 평평한 엔드 돌 위 일반 블록 3개. 필요한 높이와 조준점은 지형·크리스탈에 따라 달라지며, 궤적은 실제 탄도 수치가 아닌 개략도입니다."),bowSide()+legend([[C.placed,L("Temporary blocks","임시 블록")],[C.yellow,L("Arrow path","화살 궤적")],[C.purple,L("Crystal","크리스탈")]]),[[L("Half-bow demonstration","하프보우 시연"),SOURCES.halfbowDemo[1]]]);
     if(section===3)return cap(L("Island layout & positioning","섬의 타워 배치와 이동 동선"),L("Actual 1.16.1 obsidian spike block-center coordinates (X,Z); each crystal spawns at +0.5 in both axes. Height and cage assignments are seed-dependent, so no fixed shooting order is implied. North-side waiting and the east-side firing pillar are illustrative positions, not guaranteed perch targets.","실제 1.16.1 흑요석 타워 블록 중심 좌표(X,Z)입니다. 크리스탈은 두 축 +0.5에 생성됩니다. 높이·철창 배정은 시드마다 달라 고정 사격 순서는 없습니다. 북쪽 대기와 동쪽 사격 기둥은 위치 예시이며 확정 착지를 보장하지 않습니다."),ringMap()+legend([[C.placedEdge,L("Shooting position","사격 지점")],[C.green,L("Player route","플레이어 이동")],[C.purple,L("Crystal / landing approach","크리스탈 / 착지 접근")]]),[[L("Tower generation code","타워 생성 코드"),SOURCES.spikeCode[1]],[L("Landing approach code","착지 접근 코드"),SOURCES.landingCode[1]]]);
   }
   if(a.id==="one-shot"){
-    if(section===5)return renderOneShotResearch(ko,esc);
-    if(section===3)return cap(L("BMW lineup: four-pixel reference","BMW 정렬: 4픽셀 기준점"),L("Match the actual BMW-like pattern in the video, then put the crosshair on the four-pixel junction. The two protective block faces are shown at 0:19 in the short and 2:07 in the December guide; those exact faces could not be independently verified from the video frames, so they are intentionally not drawn here. Use the verified climb geometry in the following section.","영상의 실제 BMW 모양 패턴을 찾은 후 텍스처 4픽셀의 교차점에 크로스헤어를 맞춥니다. 보호 블록 2개의 설치 면은 짧은 튜토리얼 0:19 및 12월 가이드 2:07에서 확인하세요. 영상 프레임으로 정확한 설치 면을 별도 검증하지 못해 이 그림에는 임의로 그리지 않았습니다. 아래 일반 점프샷 섹션의 빌드업 도해를 함께 참고하세요."),bmwAim(),[[L("BMW block placement · 0:19","BMW 보호 블록 배치 · 0:19"),"https://www.youtube.com/watch?v=GknMmq4tAxU&t=19s"],[L("BMW texture alignment · 0:27","BMW 텍스처 정렬 · 0:27"),"https://www.youtube.com/watch?v=GknMmq4tAxU&t=27s"],[L("December setup · 2:07","12월 셋업 · 2:07"),SOURCES.bmwRecent[1]]]);
-    if(section===4){
-      const geometry=cap(L("Two-block jumpshot climb — example with southern approach","두 블록 점프샷 빌드업 — 남쪽 접근 예시"),L("H is the podium generation Y, not the player's standing Y. Build two ordinary blocks at (X=0,Z=−3,Y=H+1/H+2) on the northern bedrock rim, then jump to the central bedrock top (block Y=H+3, standing Y=H+4). Mirror/rotate for another incoming direction. This illustrates the general jumpshot climb, not the separate BMW protection blocks. Leave the central bedrock top unmodified.","H는 둥지 생성 기준 Y이며 스탠딩 Y가 아닙니다. 북쪽 기반암 테두리 (X=0,Z=−3,Y=H+1/H+2)에 일반 블록 2개를 쌓고 중앙 기반암 꼭대기(블록 Y=H+3, 스탠딩 Y=H+4)로 점프합니다. 접근 방향이 다르면 대칭·회전합니다. 일반 점프샷 빌드업 도해이며 BMW의 별도 보호 블록 배치는 아닙니다. 중앙 기반암 꼭대기는 변경하지 않습니다."),'<div class="end-diagram-pair">'+fountainTop()+fountainSide()+'</div>'+legend([[C.bed,L("Bedrock","기반암")],[C.stone,L("End stone","엔드 돌")],[C.placed,L("Two climb blocks","빌드업 블록 2개")],[C.green,L("Player & jump","플레이어 및 점프")]]),[[L("Podium generation code","둥지 생성 코드"),SOURCES.podiumCode[1]],[L("General setup · 5:04","일반 셋업 · 5:04"),"https://www.youtube.com/watch?v=R3iebSGQPkU&t=304s"]]);
+    if(section===4)return renderOneShotResearch(ko,esc);
+    if(section===3){
+      const geometry=cap(L("Two-block jumpshot climb — example with southern approach","두 블록 점프샷 빌드업 — 남쪽 접근 예시"),L("H is the podium generation Y, not the player's standing Y. Build two ordinary blocks at (X=0,Z=−3,Y=H+1/H+2) on the northern bedrock rim, then jump to the central bedrock top (block Y=H+3, standing Y=H+4). Mirror/rotate for another incoming direction. Leave the central bedrock top unmodified.","H는 둥지 생성 기준 Y이며 스탠딩 Y가 아닙니다. 북쪽 기반암 테두리 (X=0,Z=−3,Y=H+1/H+2)에 일반 블록 2개를 쌓고 중앙 기반암 꼭대기(블록 Y=H+3, 스탠딩 Y=H+4)로 점프합니다. 접근 방향이 다르면 대칭·회전합니다. 중앙 기반암 꼭대기는 변경하지 않습니다."),'<div class="end-diagram-pair">'+fountainTop()+fountainSide()+'</div>'+legend([[C.bed,L("Bedrock","기반암")],[C.stone,L("End stone","엔드 돌")],[C.placed,L("Two climb blocks","빌드업 블록 2개")],[C.green,L("Player & jump","플레이어 및 점프")]]),[[L("Podium generation code","둥지 생성 코드"),SOURCES.podiumCode[1]],[L("General setup · 5:04","일반 셋업 · 5:04"),"https://www.youtube.com/watch?v=R3iebSGQPkU&t=304s"]]);
       const aim=cap(L("Directional alignment — enlarged texture-pixel offsets","방향별 정렬 — 텍스처 픽셀 오프셋 확대"),L("Screen coordinates with the same downward camera orientation as the July guide. White dot = central texture junction; green target = move the player until the crosshair reaches it. Purple identifies head and tail. Each square is one texture pixel, NOT a block or a screen pixel. Mirror the X-facing and diagonal examples when the tail points left; rotate/mirror the Z example toward the actual head.","7월 튜토리얼과 동일한 하향 카메라 시점의 화면 좌표입니다. 흰 점은 중심 텍스처 교차점, 초록색 목표는 크로스헤어가 도달하도록 플레이어를 이동할 지점입니다. 보라색은 머리와 꼬리 방향입니다. 한 칸은 텍스처 1픽셀(블록·모니터 픽셀 아님). 꼬리가 왼쪽이면 X축·대각선 예시를 대칭 적용하고, Z축 예시는 실제 머리 쪽으로 회전·대칭 적용합니다."),'<div class="end-aim-grid">'+[
         aimExample(L("X · tail upper-right","X축 · 꼬리 우상향"),-19,.25,-.5,null,L("right ¼ · up ½","오른쪽 ¼ · 위 ½")),
         aimExample(L("X · tail lower-right","X축 · 꼬리 우하향"),19,.25,.5,null,L("right ¼ · down ½","오른쪽 ¼ · 아래 ½")),

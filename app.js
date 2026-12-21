@@ -76,7 +76,7 @@
     if(!ids.length)return "";
     return '<section class="pg-more"><h2 id="'+kind+'">'+practicalLabels(ko)[kind]+'</h2><div class="pg-detail-list">'+ids.map(j=>{
       const s=a.sections[j];
-      return '<details class="pg-original" id="section-'+j+'"><summary><strong>'+esc(s[ko?1:0])+'</strong></summary><div class="pg-original-body">'+s[ko?3:2].map(p=>'<p>'+esc(p)+'</p>').join("")+(a.id==="one-shot"&&j===5?renderOneShotResearch(ko,esc,"theory"):"")+'</div></details>';
+      return '<details class="pg-original" id="section-'+j+'"><summary><strong>'+esc(s[ko?1:0])+'</strong></summary><div class="pg-original-body">'+s[ko?3:2].map(p=>'<p>'+esc(p)+'</p>').join("")+(a.id==="one-shot"&&j===4?renderOneShotResearch(ko,esc,"theory"):"")+'</div></details>';
     }).join("")+'</div></section>';
   }
   function article(a){
