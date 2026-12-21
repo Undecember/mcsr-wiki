@@ -99,7 +99,7 @@ const ARTICLES = [
   "앵커는 한 블록 자체가 폭발 중심이고 침대는 멀리 있는 머리 블록 중심에서 폭발합니다. 앵커의 별도 설치 위치와 타이밍을 연습하고 침대의 타이밍을 그대로 적용하지 않습니다. 여분 폭발물 및 리커버리 수단을 확보합니다."
  ]]
  ],["one","guide","oneSetupPhoto","oneDirection","oneTiming"]),
- A("zero-cycle","end","advanced","Zero-cycle fundamentals","제로사이클 기초","Study pre-perch damage, dragon paths and setup selection.","착지 이전의 피해, 드래곤 경로, 셋업 선택을 공부합니다.",[
+ A("zero-cycle","end","advanced","Zero-cycle","제로사이클","Study pre-perch damage, dragon paths and setup selection.","착지 이전의 피해, 드래곤 경로, 셋업 선택을 공부합니다.",[
  ["What changes","차이점",["Zero-cycling aims to defeat the dragon before its first normal perch. It trades a potentially faster End fight for more demanding execution and geometry-dependent setups.","Select a setup appropriate to the island rather than assuming every tower height and approach works with the same setup. Watch the dragon's head movement closely."],["제로사이클은 드래곤의 첫 정상 착지 이전에 처치하는 것을 목표로 합니다. 더 빠른 전투를 기대할 수 있지만 실행 난이도와 지형 의존성이 높습니다.","모든 타워 높이와 접근 방향에 같은 셋업이 적용된다고 가정하지 말고 섬에 맞는 셋업을 선택합니다. 드래곤 머리의 움직임을 주의 깊게 관찰하세요."]],
  ["Training progression","연습 과정",["Start with a documented setup in a repeatable training map. Practice the pearl trajectory, standing height and timing separately, then combine them. Track successes and distinct failure modes for each geometry."],["재현 가능한 연습 맵에서 문서화된 셋업을 먼저 익힙니다. 진주 궤적, 위치 높이, 폭발 타이밍을 개별적으로 연습한 후 결합하세요. 지형별 성공률과 실패 유형을 기록합니다."]]
  ],["zero"]),

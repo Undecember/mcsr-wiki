@@ -221,19 +221,22 @@ function renderPracticeVisual(key,a,ko,esc){
       const cx=270,cy=137,S=2.35;const pt=(x,z)=>[cx-z*S,cy+x*S];
       g+=ln(cx-127,cy,cx+127,cy,C.grid)+ln(cx,cy-121,cx,cy+235,C.grid);
       for(let i=0;i<10;i++){const an=2*(-Math.PI+Math.PI/10*i),x=Math.floor(42*Math.cos(an)),z=Math.floor(42*Math.sin(an)),p=pt(x+.5,z+.5);g+=c(...p,7,"#493e5b",C.purple)}
-      g+=c(cx,cy,5,C.white);
-      const routes=[[[42,0],[28,-29],C.green,"7/8"],[[42,0],[20,0],C.gold,"1/8"],[[-42,-1],[-29,28],C.green,"7/8"],[[-42,-1],[-20,0],C.gold,"1/8"]];
-      for(const [from,to,col,label] of routes){
-        const [x1,y1]=pt(...from),[x2,y2]=pt(...to),dir=to[0]>0?1:-1;
-        g+=ar(x1,y1,x2,y2,col,label==="1/8")+c(x2,y2,5,col);
-        const dx=label==="1/8"?12:dir*12,anchor=dx>0?"start":"end";
+      // These radial arrows describe node positions from the fountain, not dragon flight paths.
+      const nodes=[[[28,-29],C.green,false],[[20,0],C.gold,true],[[-29,28],C.green,false],[[-20,0],C.gold,true]];
+      for(const [to,col,rare] of nodes){
+        const [x2,y2]=pt(...to),dir=to[0]>0?1:-1;
+        const angle=Math.atan2(y2-cy,x2-cx),label=rare?"1/8":"Diagonal · 7/8";
+        // Stop at the edge of the node marker so the arrowhead stays visible.
+        g+=ar(cx,cy,x2-6*Math.cos(angle),y2-6*Math.sin(angle),col,rare)+c(x2,y2,5,col);
+        const dx=rare?12:dir*12,anchor=dx>0?"start":"end";
         g+=t(x2+dx,y2-4,label,'text-anchor="'+anchor+'" fill="'+col+'" '+bold);
         g+=t(x2+dx,y2+12,"("+to[0]+", "+to[1]+")",'text-anchor="'+anchor+'" '+sm);
       }
+      g+=c(cx,cy,5,C.white)+t(cx+12,cy+4,L("Fountain (0, 0)","둥지 (0, 0)"),sm);
       g+=t(cx,16,L("W / −X","서 / −X"),mid+' '+bold)+t(16,cy+4,L("S / +Z","남 / +Z"),bold)+t(524,cy+4,L("N / −Z","북 / −Z"),'text-anchor="end" '+bold);
       const [sx,sy]=pt(100,0);
       g+=r(sx-5.875,sy-5.875,11.75,11.75,C.obs,C.purple,'stroke-width="2"')+t(sx,sy+22,L("Spawn platform · E / +X","스폰 플랫폼 · 동 / +X"),mid+' '+bold)+t(sx,sy+37,"(100, 0)",mid+' '+sm);
-      return fig(L("Typical opening branches","일반 오프닝 분기"),svg(540,418,L("Spawn-oriented east and west opening branches with 7/8 and 1/8 node coordinates","스폰 기준 동서쪽 오프닝 7/8 및 1/8 노드 좌표"),g),L("Viewed from spawn toward the fountain; coordinates are world X,Z. Horizontal node points only; height and player setup positions are separate.","스폰 플랫폼에서 둥지를 바라보는 방향이며 좌표는 실제 X,Z입니다. 수평 노드 좌표이므로 높이 및 플레이어 셋업 위치는 별도로 판단합니다."));
+      return fig(L("Typical opening branches","일반 오프닝 분기"),svg(540,418,L("Spawn-oriented map with arrows radiating from the fountain to two diagonal and two 1/8 nodes","스폰 기준 둥지에서 두 Diagonal 노드와 두 1/8 노드로 향하는 화살표"),g),L("Viewed from spawn toward the fountain. Green solid arrows: diagonal (7/8); gold dashed arrows: 1/8. Arrows indicate node directions from the fountain, not actual dragon flight paths. Coordinates are world X,Z; heights and player setup positions are separate.","스폰 플랫폼에서 둥지를 바라보는 방향입니다. 초록 실선은 Diagonal(7/8), 금색 점선은 1/8입니다. 화살표는 둥지에서 각 노드까지의 방향이며 실제 드래곤 비행 경로는 아닙니다. 실제 X,Z 좌표를 표시하며 높이 및 플레이어 셋업 위치는 별도로 판단합니다."));
     }
     case "zero-setup":return fig(L("Setup selector","셋업 선택 순서"),flow([[L("Tower","타워"),L("East / west, height","동·서, 높이")],[L("Branch","분기"),"7/8 · 1/8"],[L("Variant","변형"),L("Front / back / side","프론트·백·사이드")],[L("Placement","배치"),L("Standing Y + orientation","스탠딩 Y·방향")]])+'<div class="pg-diagram-links">'+sourceLink("zeroSheet",L("Open setup coordinates table","셋업 좌표 표 열기"))+'</div>',L("Hybrid beds are N/S; Modern beds E/W. Do not mix setups.","Hybrid는 남북 축, Modern은 동서 축. 서로 다른 셋업을 혼용하지 않습니다."));
     case "mint-node":{
