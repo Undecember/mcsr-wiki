@@ -120,16 +120,99 @@ function renderPracticeVisual(key,a,ko,esc){
       g+=t(83,69,L("Start","입구"),mid+' '+sm)+t(204,19,L("Dead end","막다른 길"),mid+' fill="'+C.red+'"')+t(343,69,L("Unvisited","미탐색"),mid+' '+sm)+t(459,211,L("Portal room","포탈 룸"),mid+' fill="'+C.green+'" '+bold);
       return fig(L("Branch search and backtracking","분기 탐색 및 되돌아가기"),svg(540,228,L("Schematic branching rooms, backtrack from a dead end and search another branch","막다른 방에서 분기로 복귀하여 미탐색 방을 찾는 개념도"),g),L("Abstract room graph, not a generated stronghold layout.","실제 생성 구조가 아닌 추상적인 방 그래프입니다."));
     }
-    case "bed-shield":{
-      const x=70,y=146,s=36;
-      for(let i=0;i<11;i++)g+=b(x+i*s,y,s,C.stone);
-      g+=b(x+4*s,y-s,s,C.iron)+b(x+5*s,y-s,s,C.red)+b(x+6*s,y-s,s,C.red);
-      g+=r(x+5*s+6,y-s+8,24,14,"#e8ddd3",C.grid)+c(x+6.5*s,y-s/2,5,C.gold);
-      g+=r(x+2.5*s,y-58,22,44,C.green,C.grid,'rx="3"')+c(x+2.5*s+11,y-67,9,C.green);
-      g+=c(x+7.2*s,y-72,15,C.purple)+ar(x+10*s,y-89,x+7.6*s,y-74,C.purple);
-      g+=t(x+2.5*s,y-83,L("Player","플레이어"),mid+' fill="'+C.green+'"')+t(x+4.5*s,y-42,L("Shield","실드"),mid+' '+bold)+t(x+6.5*s,y+53,L("Bed head = blast","침대 머리 = 폭발 중심"),mid+' fill="'+C.gold+'" '+bold);
-      g+=t(x+7.2*s,y-98,L("Dragon head","드래곤 머리"),mid+' fill="'+C.purple+'" '+bold);
-      return fig(L("Protect the player, expose the head","플레이어 보호·머리 노출"),svg(540,215,L("Conceptual relative placement of player shield bed and dragon head","플레이어 실드 침대 드래곤 머리의 상대 위치 개념도"),g),L("Explosion-exposure schematic, not block-accurate placement or standing Y; see linked one-cycle video.","폭발 노출 원리 그림입니다. 정확한 블록 배치와 스탠딩 Y는 연결 영상에서 확인합니다."));
+    case "one-setup-profile":{
+      // Z/Y section through X=0. H is the portal/rim block Y.
+      const x=258,y=54,s=40,bd="#77837e",temp="#506a66";
+      const cell=(z,h)=>[x+z*s,y+(4-h)*s];
+      const blk=(z,h,col)=>b(...cell(z,h),s,col);
+      for(let z=-2;z<=2;z++)g+=blk(z,-1,bd);
+      for(const z of [-3,3]){g+=blk(z,0,bd);g+=blk(z,-1,C.stone)}
+      for(let h=0;h<=3;h++)g+=blk(0,h,bd);
+      g+=blk(-1,3,temp)+blk(-1,4,C.obs);
+      const [ox,oy]=cell(-1,4);
+      g+=r(ox,oy,s,s,"none",C.purple,'stroke-width="2"');
+      g+=ln(ox+s,oy,ox+s,oy+s,C.gold,'stroke-width="4"');
+      for(let h=-1;h<=4;h++){let yy=y+(4-h)*s+s/2;g+=t(52,yy+4,h===0?"H":"H"+(h>0?"+":"")+h,mid+' '+sm)+ln(70,yy,82,yy,C.grid);}
+      g+=t(122,31,L("North (−Z)","북쪽 (−Z)"),mid+' '+bold)+t(420,31,L("South (+Z)","남쪽 (+Z)"),mid+' '+bold);
+      g+=t(192,62,L("Obsidian","흑요석"),'text-anchor="end" fill="'+C.purple+'" '+bold)+ar(196,68,ox+11,oy+18,C.purple);
+      g+=t(192,113,L("Temporary block","임시 블록"),'text-anchor="end" fill="'+C.blue+'" '+bold)+ar(196,117,ox+12,oy+s+19,C.blue);
+      g+=t(326,79,L("Click this inner face","중앙 쪽 옆면 우클릭"),'fill="'+C.gold+'" '+bold)+ar(320,86,ox+s+1,oy+22,C.gold);
+      g+=t(325,123,L("Highest bedrock · H+3","최고 기반암 · H+3"),bold)+ar(319,128,x+s-1,y+s+19,C.white);
+      g+=t(328,201,L("Central pillar","중앙 기둥"),sm)+ar(322,205,x+s-1,y+3*s+25,C.muted);
+      g+=t(278,309,L("Interior floor · standing Y = H","둥지 내부 바닥 · 스탠딩 Y = H"),mid+' '+bold);
+      return fig(L("Build profile · northern setup","설치 단면 · 북쪽 셋업"),svg(540,329,L("Z/Y section: temporary support at Z −1 H+3, permanent obsidian at Z −1 H+4, bedrock pillar at Z 0 H through H+3","Z/Y 단면: 임시 받침 Z−1 H+3, 흑요석 Z−1 H+4, 중앙 기반암 Z0 H~H+3"),g),L("X=0 section. The obsidian is one block higher than the highest bedrock and adjacent to it horizontally, not on top of the pillar. Mirror for a southern setup. H is the portal/rim layer.","X=0 단면입니다. 흑요석은 최고 기반암보다 한 칸 높고 수평으로 옆 한 칸에 위치합니다. 남쪽 셋업은 대칭 적용합니다. H는 포탈·테두리 블록의 Y입니다."));
+    }
+    case "one-wait-map":{
+      const cx=270,cy=139,S=1.6;
+      g+=c(cx,cy,111,"none",C.grid,'stroke-width="1.5" stroke-dasharray="4 5"');
+      g+=ln(cx-125,cy,cx+125,cy,C.grid)+ln(cx,cy-119,cx,cy+119,C.grid);
+      g+=r(cx-10,cy-10,20,20,"#77837e",C.white,'rx="3"')+r(cx-9,cy-25,18,15,C.obs,C.purple,'stroke-width="2" rx="2"');
+      g+=c(cx,cy+102,8,C.green)+ar(cx,cy+88,cx,cy+16,C.green,true);
+      g+=ar(cx,cy-96,cx,cy-30,C.purple); 
+      g+=t(cx,16,L("N · −Z","북 · −Z"),mid+' '+bold)+t(cx,274,L("S · +Z","남 · +Z"),mid+' '+bold);
+      g+=t(291,49,L("Likely approach","착지 접근 유도"),'fill="'+C.purple+'" '+bold);
+      g+=t(292,114,L("North obsidian","북쪽 흑요석"),'fill="'+C.purple+'" '+bold);
+      g+=t(293,153,L("Fountain","둥지"),bold);
+      g+=t(291,226,L("Return on landing cue","착지 포착 후 복귀"),'fill="'+C.green+'" '+bold);
+      g+=t(291,248,L("Wait ~60–70 blocks","약 60~70블록 대기"),'fill="'+C.green+'" '+bold);
+      g+=t(121,143,L("W","서쪽"),mid+' '+sm)+t(419,143,L("E","동쪽"),mid+' '+sm);
+      return fig(L("Wait opposite the placement block","흑요석 반대편 대기"),svg(540,286,L("North obsidian at fountain; wait south, dragon approaches from north and player returns to center","북쪽에 흑요석, 남쪽에서 대기, 북쪽 접근 유도 및 복귀"),g),L("Route schematic, not a guaranteed flight path or scale drawing. Reverse N/S for the south setup.","예상 동선을 표시한 개략도입니다. 확정 비행 경로 또는 실제 축척은 아닙니다. 남쪽 셋업은 남북 반전합니다."));
+    }
+    case "one-bed-plan":{
+      // X/Z at bed layer H+4; marker is on the lower standing floor.
+      const S=40,bd="#77837e";
+      const panel=(cx,dir)=>{
+        const z0=126,xx=cx-S/2,zz=z0-S/2;
+        let h="";
+        for(let z=-1;z<=1;z++)for(let x=-2;x<=2;x++)h+=r(xx+x*S,zz+z*S,S,S,"#24332f",C.grid,'stroke-width="1"');
+        h+=r(xx,zz,S,S,bd,C.white,'stroke-width="1.5" stroke-dasharray="4 3"'); // support immediately below foot
+        h+=r(xx,zz-S,S,S,C.obs,C.purple,'stroke-width="2"')+ln(xx,zz,xx+S,zz,C.gold,'stroke-width="4"');
+        const footX=xx,headX=xx+dir*S;
+        h+=r(footX+2,zz+2,S-4,S-4,"#ae5555","#f3a6a1",'rx="2"')+r(headX+2,zz+2,S-4,S-4,"#ae5555","#f3a6a1",'rx="2"');
+        h+=r(headX+6,zz+6,S-12,S-12,"#efebe0","#d7d5c9",'rx="2"')+c(headX+S/2,z0,4,C.gold,C.bg,'stroke-width="1"');
+        h+=t(cx,z0+5,L("Foot","발"),mid+' '+bold);
+        h+=t(headX+S/2,zz+S+17,L("Pillow","베개"),mid+' fill="'+C.gold+'" '+bold);
+        const playerX=cx-dir*S;
+        h+=c(playerX,z0,10,C.green,C.bg,'stroke-width="1.6"')+ar(playerX+dir*12,z0,playerX+dir*22,z0,C.green);
+        h+=t(playerX,zz+S+17,L("Player","플레이어"),mid+' fill="'+C.green+'" '+sm);
+        h+=t(cx,zz-S-9,L("Obsidian","흑요석"),mid+' fill="'+C.purple+'" '+sm);
+        h+=t(cx,38,dir===1?L("Face east from west","서쪽에서 동쪽 바라보기"):L("Face west from east","동쪽에서 서쪽 바라보기"),mid+' '+bold);
+        h+=t(cx,214,dir===1?L("Head at X=+1","머리 블록 X=+1"):L("Head at X=−1","머리 블록 X=−1"),mid+' fill="'+C.gold+'" '+sm);
+        return h;
+      };
+      g+=panel(136,1)+panel(404,-1);
+      g+=ln(270,24,270,228,C.grid,'stroke-width="1.5"');
+      g+=t(270,15,L("N ↑ (−Z)  ·  Bed layer H+4","북 ↑ (−Z) · 침대 높이 H+4"),mid+' '+sm);
+      g+=ln(35,246,73,246,C.gold,'stroke-width="4"')+t(80,250,L("Placement face","설치 기준 면"),sm);
+      g+=c(260,246,5,C.gold)+t(271,250,L("Blast center","폭발 중심"),sm);
+      g+=c(405,246,6,C.green)+t(416,250,L("Player at H","플레이어 H"),sm);
+      return fig(L("Bed placement · two mirrored positions","침대 배치 · 동서 대칭"),svg(540,266,L("Top-down diagrams: north obsidian, central bed foot; head on far side of east/west facing player standing on lower bedrock floor","평면도: 북쪽 흑요석과 중앙 침대 발, 낮은 둥지 바닥에 선 플레이어의 반대편 베개"),g),L("The gold edge is the obsidian face aimed at to place the bed; the gold dot shows its horizontal explosion center. The green marker is at the lower floor, not shoulder-height with the bed. Select the actual turning side. South setup is mirrored north/south.","금색 면에 조준해 침대를 설치하고 금색 점은 수평 폭발 중심입니다. 초록색 플레이어는 침대와 같은 높이가 아니라 둥지 바닥에 있습니다. 실제 회전에 맞춰 동서쪽을 선택하며 남쪽 셋업은 남북 대칭입니다."));
+    }
+    case "one-bed-section":{
+      // X/Y through Z=0: obsidian at Z=-1 is outside this slice.
+      const x=256,y=66,s=43,bd="#77837e";
+      const blk=(i,h,col)=>b(x+i*s,y+(4-h)*s,s,col);
+      for(let i=-2;i<=2;i++)g+=blk(i,-1,bd);
+      for(const i of [-3,3]){g+=blk(i,0,bd);g+=blk(i,-1,C.stone)}
+      for(let h=0;h<=3;h++)g+=blk(0,h,bd);
+      const bedTop=y+s*(1-9/16);
+      g+=r(x+1,bedTop,s-2,y+s-bedTop,"#ae5555",C.red,'rx="2"')+r(x+s+1,bedTop,s-2,y+s-bedTop,"#ae5555",C.red,'rx="2"');
+      g+=r(x+s+19,bedTop+1,22,8,"#efebe0","#d7d5c9",'rx="2"');
+      // Feet at H (top of H-1). A .6 x 1.8 block player hugs west face.
+      const px=x-s*.34,feet=y+5*s,eye=feet-1.62*s;
+      g+=r(px-s*.3,feet-s*1.38,s*.6,s*1.38,C.green,C.grid,'rx="3"')+c(px,eye,s*.2,C.green,C.grid);
+      const bx=x+1.5*s,by=y+s*.5;
+      g+=c(bx,by,6,C.gold,C.bg,'stroke-width="1.4"');
+      g+=r(bx-22,15,44,31,"none",C.purple,'stroke-width="1.8" stroke-dasharray="5 3" rx="4"')+r(bx-8,27,16,12,"#5c4774",C.purple,'stroke-width="1.5"');
+      g+=ar(bx,45,bx,by-8,C.purple,true);
+      g+=t(365,27,L("Small head hitbox","작은 머리 히트박스"),'fill="'+C.purple+'" '+bold);
+      g+=t(365,80,L("Blast at pillow center","베개 블록 중심 폭발"),'fill="'+C.gold+'" '+bold)+ar(360,84,bx+8,by,C.gold);
+      g+=t(161,104,L("Foot on pillar","기둥 위 침대 발"),'text-anchor="end" '+bold)+ar(166,108,x+6,bedTop+9,C.white);
+      g+=t(177,eye-9,L("Stay close and low","낮게 밀착"),'text-anchor="end" fill="'+C.green+'" '+bold)+ar(183,eye-4,px-12,eye,C.green);
+      g+=t(323,211,L("Bedrock cover","기반암 엄폐"),bold)+ar(319,216,x+s,216,C.white);
+      g+=t(118,48,L("W (−X)","서 (−X)"),mid+' '+bold)+t(436,48,L("E (+X)","동 (+X)"),mid+' '+bold);
+      g+=t(267,345,"H−1 "+L("floor block","바닥 블록")+" · "+L("standing Y = H","스탠딩 Y = H"),mid+' '+sm);
+      return fig(L("Execution cross-section · facing east","실행 단면 · 동쪽 바라보기"),svg(540,361,L("X/Y section: foot supported by central bedrock top, pillow one block farther east, player stands beside pillar on interior floor","X/Y 단면: 기반암 꼭대기 위 침대 발, 동쪽 한 칸 더 멀리 있는 베개, 기둥 옆 내부 바닥의 플레이어"),g),L("Z=0 slice; the north obsidian is behind this plane and is not visible here. Solid block geometry is at block scale. The purple head-hitbox marker is a timing cue only, not a measured dragon pose. Detonate while the small hitbox approaches the pillow.","Z=0 단면으로 북쪽 흑요석은 단면 밖에 있어 보이지 않습니다. 블록은 실제 상대 높이·간격이며 보라색 머리 히트박스는 타이밍 안내용으로 특정 틱의 실측 자세는 아닙니다."));
     }
     case "bed-loop":return fig(L("Blast timing loop","폭발 타이밍 루프"),flow([[L("Ready","준비"),L("Place explosive","폭발물 설치")],[L("Watch","관찰"),L("Head close + exposed","머리 접근·노출")],[L("Blast","폭발"),L("Shield yourself","실드로 보호")],[L("Reassess","재판단"),L("Repeat or stop","반복 또는 중단")]]));
     case "zero-nodes":{
@@ -180,3 +263,4 @@ function renderPracticeVisual(key,a,ko,esc){
     default:return "";
   }
 }
+
