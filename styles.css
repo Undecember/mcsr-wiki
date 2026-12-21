@@ -36,3 +36,5 @@ main{max-width:1040px;width:100%;min-width:0;padding:42px 48px 88px;margin:auto;
 .fight-flow-item.finish .fight-flow-step{border-color:var(--accent)}
 .fight-flow-complete{margin:12px 0 25px;background:var(--accent-dim);border:1px solid var(--line);border-radius:8px;padding:11px 16px;color:var(--accent);font-weight:700;text-align:center}
 @media(max-width:620px){.fight-flow-item.has-branch .fight-flow-row{grid-template-columns:minmax(0,1fr)}.fight-success{margin-left:32px}.fight-success strong{display:block}.article-body .fight-flow-step p{padding-left:0}.fight-guide-link{margin-left:0}.fight-continue{padding-left:0}.fight-flow-step{padding:12px}}
+
+.fight-guide-links{display:flex;flex-wrap:wrap;gap:5px 14px;margin:7px 0 0 36px}.fight-guide-links .fight-guide-link{margin:0}@media(max-width:620px){.fight-guide-links{margin-left:0}}

@@ -54,8 +54,8 @@
     const continueText=ko?"실패·포기 시 다음 단계":"If missed or skipped, continue";
     return '<ol class="fight-flow" aria-label="'+esc(ko?"엔드파이트 판단 순서":"End fight decision order")+'">'+a.flow.map((step,i)=>{
       const label=ko?step.ko:step.en,desc=ko?step.descKo:step.descEn;
-      const guide=step.link?ARTICLES.find(x=>x.id===step.link):null;
-      return '<li class="fight-flow-item'+(step.decision?' has-branch':'')+(step.finish?' finish':'')+'"><div class="fight-flow-row"><div class="fight-flow-step"><div class="fight-step-title"><span class="fight-step-index">'+(i+1)+'</span><strong>'+esc(label)+'</strong></div><p>'+esc(desc)+'</p>'+(guide?'<a class="fight-guide-link" href="'+href(guide)+'">'+esc(txt(guide))+' ↗</a>':'')+(step.decision?'<div class="fight-continue">'+esc(continueText)+' ↓</div>':'')+'</div>'+(step.decision?'<div class="fight-success"><strong>'+esc(ko?"성공 →":"Success →")+'</strong><span>'+esc(finishText)+'</span></div>':'')+'</div></li>';
+      const guides=(step.links||(step.link?[step.link]:[])).map(id=>ARTICLES.find(x=>x.id===id)).filter(Boolean);
+      return '<li class="fight-flow-item'+(step.decision?' has-branch':'')+(step.finish?' finish':'')+'"><div class="fight-flow-row"><div class="fight-flow-step"><div class="fight-step-title"><span class="fight-step-index">'+(i+1)+'</span><strong>'+esc(label)+'</strong></div><p>'+esc(desc)+'</p>'+(guides.length?'<div class="fight-guide-links">'+guides.map(guide=>'<a class="fight-guide-link" href="'+href(guide)+'">'+esc(txt(guide))+' ↗</a>').join("")+'</div>':'')+(step.decision?'<div class="fight-continue">'+esc(continueText)+' ↓</div>':'')+'</div>'+(step.decision?'<div class="fight-success"><strong>'+esc(ko?"성공 →":"Success →")+'</strong><span>'+esc(finishText)+'</span></div>':'')+'</div></li>';
     }).join("")+'</ol><div class="fight-flow-complete">'+esc(finishText)+'</div>';
   }
   function article(a){
