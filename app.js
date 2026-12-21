@@ -58,16 +58,39 @@
       return '<li class="fight-flow-item'+(step.decision?' has-branch':'')+(step.finish?' finish':'')+'"><div class="fight-flow-row"><div class="fight-flow-step"><div class="fight-step-title"><span class="fight-step-index">'+(i+1)+'</span><strong>'+esc(label)+'</strong></div><p>'+esc(desc)+'</p>'+(guides.length?'<div class="fight-guide-links">'+guides.map(guide=>'<a class="fight-guide-link" href="'+href(guide)+'">'+esc(txt(guide))+' ↗</a>').join("")+'</div>':'')+(step.decision?'<div class="fight-continue">'+esc(continueText)+' ↓</div>':'')+'</div>'+(step.decision?'<div class="fight-success"><strong>'+esc(ko?"성공 →":"Success →")+'</strong><span>'+esc(finishText)+'</span></div>':'')+'</div></li>';
     }).join("")+'</ol><div class="fight-flow-complete">'+esc(finishText)+'</div>';
   }
+  function practicalLabels(ko){
+    return {tutorial:ko?"실전 튜토리얼":"Practical tutorial",prep:ko?"준비 및 시도 조건":"Before you start",details:ko?"실전 상세 설명":"Execution notes",theory:ko?"이론 및 심화 연구":"Mechanics & research",links:ko?"관련 가이드 및 참고 자료":"Related guides & references"};
+  }
+  function practicalTutorial(a,ko){
+    const guide=PRACTICAL_GUIDES[a.id],v=ko?1:0,l=practicalLabels(ko);
+    if(!guide)return "";
+    return '<section class="pg-tutorial"><h2 id="tutorial">'+l.tutorial+'</h2><div class="pg-prep"><strong>'+l.prep+'</strong><p>'+esc(guide.prep[v])+'</p></div>'+(a.flow?decisionFlow(a,ko):'<ol class="pg-steps">'+guide.steps.map((step,i)=>{
+      const links=step.links.map(key=>{
+        if(key.startsWith("article:")){const sa=ARTICLES.find(a=>a.id===key.slice(8));return sa?'<a href="'+href(sa)+'">'+esc(txt(sa))+' →</a>':""}
+        const src=SOURCES[key];return src?'<a href="'+esc(src[1])+'" target="_blank" rel="noreferrer">'+esc(src[0])+' ↗</a>':"";
+      }).filter(Boolean);
+      return '<li class="pg-step"><div class="pg-step-head"><span class="pg-step-number" aria-hidden="true">'+(i+1)+'</span><h3 id="tutorial-step-'+(i+1)+'">'+esc(step.title[v])+'</h3></div><p>'+esc(step.body[v])+'</p>'+step.visuals.map(key=>renderPracticeVisual(key,a,ko,esc)).join("")+(links.length?'<div class="pg-links" aria-label="'+l.links+'">'+links.join("")+'</div>':"")+'</li>';
+    }).join("")+'</ol>')+'</section>';
+  }
+  function detailGroup(a,ko,ids,kind){
+    if(!ids.length)return "";
+    return '<section class="pg-more"><h2 id="'+kind+'">'+practicalLabels(ko)[kind]+'</h2><div class="pg-detail-list">'+ids.map(j=>{
+      const s=a.sections[j];
+      return '<details class="pg-original" id="section-'+j+'"><summary><strong>'+esc(s[ko?1:0])+'</strong></summary><div class="pg-original-body">'+s[ko?3:2].map(p=>'<p>'+esc(p)+'</p>').join("")+(a.id==="one-shot"&&j===5?renderOneShotResearch(ko,esc,"theory"):"")+'</div></details>';
+    }).join("")+'</div></section>';
+  }
   function article(a){
     let i=ARTICLES.indexOf(a),prev=ARTICLES[i-1],next=ARTICLES[i+1],ko=language==="ko";
-    const toc='<details class="inline-toc"><summary>'+esc(t("onPage"))+'</summary>'+a.sections.map((s,j)=>'<a href="#section-'+j+'" data-scroll="section-'+j+'">'+esc(s[ko?1:0])+'</a>').join("")+'<a href="#sources" data-scroll="sources">'+esc(t("source"))+'</a></details>';
-    let body=a.sections.map((s,j)=>'<section><h2 id="section-'+j+'">'+esc(s[ko?1:0])+'</h2>'+s[ko?3:2].map(p=>'<p>'+esc(p)+'</p>').join("")+(j===0?decisionFlow(a,ko):"")+renderEndDiagrams(a,j,ko,esc)+'</section>').join("");
-    return '<div class="breadcrumb"><a href="#home">'+esc(t("home"))+'</a> / <a href="#guides">'+esc(t("guides"))+'</a> / '+esc(txt(group(a)))+'</div><div class="meta">'+tag(a)+'<span class="tag">Java 1.16.1</span></div><h1 class="article-title">'+esc(txt(a))+'</h1><p class="intro">'+esc(txt(a,"desc"))+'</p><div class="article-body">'+toc+(a.underResearch?'<div class="callout research"><strong>'+esc(t("review"))+'</strong><br>'+esc(t("reviewDesc"))+'</div>':"")+body+'<section id="sources" class="sources"><h2>'+esc(t("source"))+'</h2>'+a.sources.map(key=>{let s=SOURCES[key];return '<a href="'+esc(s[1])+'" target="_blank" rel="noreferrer">'+esc(s[0])+' ↗</a>'}).join("")+'</section></div><nav class="article-nav" aria-label="'+esc(t("guides"))+'">'+(prev?'<a href="'+href(prev)+'"><span>← '+esc(t("prev"))+'</span>'+esc(txt(prev))+'</a>':"<div></div>")+(next?'<a href="'+href(next)+'"><span>'+esc(t("next"))+' →</span>'+esc(txt(next))+'</a>':"")+'</nav>';
+    const guide=PRACTICAL_GUIDES[a.id],l=practicalLabels(ko);
+    const tocItems=guide?[["tutorial",l.tutorial],...guide.steps.map((s,i)=>["tutorial-step-"+(i+1),s.title[ko?1:0]]),...(guide.detail.length?[["details",l.details]]:[]),...(guide.theory.length?[["theory",l.theory]]:[])]:a.sections.map((s,j)=>["section-"+j,s[ko?1:0]]);
+    const toc='<details class="inline-toc"><summary>'+esc(t("onPage"))+'</summary>'+[...tocItems,["sources",t("source")]].map(([id,label])=>'<a '+(id.startsWith("tutorial-step-")?'class="toc-sub" ':'')+'href="#'+id+'" data-scroll="'+id+'">'+esc(label)+'</a>').join("")+'</details>';
+    let body=guide?practicalTutorial(a,ko)+(a.underResearch?'<div class="callout research"><strong>'+esc(t("review"))+'</strong><br>'+esc(t("reviewDesc"))+'</div>':"")+detailGroup(a,ko,guide.detail,"details")+detailGroup(a,ko,guide.theory,"theory"):a.sections.map((s,j)=>'<section><h2 id="section-'+j+'">'+esc(s[ko?1:0])+'</h2>'+s[ko?3:2].map(p=>'<p>'+esc(p)+'</p>').join("")+(j===0?decisionFlow(a,ko):"")+renderEndDiagrams(a,j,ko,esc)+'</section>').join("");
+    return '<div class="breadcrumb"><a href="#home">'+esc(t("home"))+'</a> / <a href="#guides">'+esc(t("guides"))+'</a> / '+esc(txt(group(a)))+'</div><div class="meta">'+tag(a)+'<span class="tag">Java 1.16.1</span></div><h1 class="article-title">'+esc(txt(a))+'</h1><p class="intro">'+esc(txt(a,"desc"))+'</p><div class="article-body">'+toc+body+'<section class="sources"><h2 id="sources">'+esc(t("source"))+'</h2>'+a.sources.map(key=>{let s=SOURCES[key];return '<a href="'+esc(s[1])+'" target="_blank" rel="noreferrer">'+esc(s[0])+' ↗</a>'}).join("")+'</section></div><nav class="article-nav" aria-label="'+esc(t("guides"))+'">'+(prev?'<a href="'+href(prev)+'"><span>← '+esc(t("prev"))+'</span>'+esc(txt(prev))+'</a>':"<div></div>")+(next?'<a href="'+href(next)+'"><span>'+esc(t("next"))+' →</span>'+esc(txt(next))+'</a>':"")+'</nav>';
   }
   function outline(){
-    let sections=[...$("#main").querySelectorAll("h2[id]")];
+    let sections=[...$("#main").querySelectorAll("h2[id], .pg-step h3[id]")];
     if(!sections.length) sections=[...$("#main").querySelectorAll("section[id]")].map(x=>({id:x.id,textContent:x.querySelector("h2")?.textContent||""}));
-    $("#outline").innerHTML=sections.length?'<div class="small-label">'+esc(t("onPage"))+'</div>'+sections.map(s=>'<a href="#'+s.id+'" data-scroll="'+s.id+'">'+esc(s.textContent)+'</a>').join(""):"";
+    $("#outline").innerHTML=sections.length?'<div class="small-label">'+esc(t("onPage"))+'</div>'+sections.map(s=>'<a '+(s.tagName==="H3"?'class="toc-sub" ':'')+'href="#'+s.id+'" data-scroll="'+s.id+'">'+esc(s.textContent)+'</a>').join(""):"";
     document.querySelectorAll("#outline [data-scroll], #main [data-scroll]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();document.getElementById(el.dataset.scroll)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}));
   }
   function closeMenu(){ $("#sidebar").classList.remove("open");$("#backdrop").hidden=true;$("#menuToggle").setAttribute("aria-expanded","false") }
@@ -85,7 +108,7 @@
     let q=$("#searchInput").value.trim().toLowerCase();
     const normalize=s=>s.toLowerCase().normalize("NFKC");
     const terms=normalize(q).split(/\s+/).filter(Boolean);
-    const matches=ARTICLES.filter(a=>{let hay=normalize([a.id,a.en,a.ko,a.descEn,a.descKo,...a.sections.flat(Infinity)].join(" "));return terms.every(term=>hay.includes(term))});
+    const matches=ARTICLES.filter(a=>{let hay=normalize([a.id,a.en,a.ko,a.descEn,a.descKo,...a.sections.flat(Infinity),JSON.stringify(PRACTICAL_GUIDES[a.id]||{})].join(" "));return terms.every(term=>hay.includes(term))});
     $("#searchResults").innerHTML=(q?'<p class="subhead" style="margin:10px 8px">'+esc(t("articleCount")(matches.length))+'</p>':'<p class="subhead" style="margin:10px 8px">'+esc(t("quick"))+'</p>')+(matches.length?matches.map(a=>'<a class="search-result" href="'+href(a)+'"><strong>'+esc(txt(a))+'</strong><small>'+esc(txt(group(a)))+' · '+esc(txt(a,"desc"))+'</small></a>').join(""):'<p class="empty">'+esc(t("noResults"))+'</p>');
     $("#searchResults").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>$("#searchDialog").close()));
   }
