@@ -2,6 +2,7 @@
    schematic drawings explicitly do not reproduce exact in-game layouts. */
 function renderPracticeVisual(key,a,ko,esc){
   const L=(en,kr)=>ko?kr:en;
+  if(key.startsWith("bastion-guide:"))return renderBastionGuideVisual(key,a,ko,esc);
   if(key.startsWith("end:"))return renderEndDiagrams(a,Number(key.split(":")[1]),ko,esc);
   if(key==="oneshot-explorer")return renderOneShotResearch(ko,esc,"explorer");
   const C={bg:"#111c1b",grid:"#2c4039",white:"#eaf3ec",muted:"#b1c7bc",green:"#8fe6ac",blue:"#83c6ef",purple:"#bc9af6",gold:"#ffd28b",red:"#f3a6a1",stone:"#b8b78e",obs:"#43354f",iron:"#7d8c88"};
@@ -278,4 +279,5 @@ function renderPracticeVisual(key,a,ko,esc){
     default:return "";
   }
 }
+
 

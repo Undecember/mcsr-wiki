@@ -10,6 +10,12 @@ Minecraft Java Edition 1.16.1 MCSR Wiki의 한국어 문서에서 사용하는 �
 | Bastion | 바스티온 |
 | Fortress | 네더요새 |
 | Bridge | 브릿지 |
+| Rampart | 램파트 |
+| Chalice | 챌리스 |
+| Triple Chest | 트리플 |
+| Good Gap | 굿갭 |
+| Bad Gap | 배드갭 |
+| Triple to Gap | Triple to Gap (TTG) |
 | Housing | 하우징 |
 | Stables | 스테이블 |
 | Treasure | 트레저 |
@@ -61,18 +67,19 @@ Minecraft Java Edition 1.16.1 MCSR Wiki의 한국어 문서에서 사용하는 �
 | Raw Damage | 보정 전 대미지 |
 | Recovery Strategy | 리커버리 전략 |
 
-## 진주 클립 및 메커니즘
+## 펄클립 및 메커니즘
 
 | English | 한국어 |
 |---|---|
-| Pearl Clip | 진주 클립 |
-| Single Clip | 싱글 클립 |
-| Double Clip | 더블 클립 |
-| Backward Clip | 백워드 클립 |
-| Forward Clip | 포워드 클립 |
+| Pearl Clip | 펄클립 |
+| Pearl Hang | 펄행 |
+| Single Clip | 싱글 펄클립 |
+| Double Clip | 더블 펄클립 |
+| Backward Clip | 백워드 펄클립 |
+| Forward Clip | 포워드 펄클립 |
 | Sneak / Crouch (동작) | 웅크리기 |
-| Crouch Clip | 크라우치 클립 |
-| No-crouch Clip | 노크라우치 클립 |
+| Crouch Clip | 크라우치 펄클립 |
+| No-crouch Clip | 노크라우치 펄클립 |
 | Back Wall | 백월 |
 | Overhang | 오버행 |
 | Hold Jump | 점프 홀드 |
@@ -100,3 +107,4 @@ Minecraft Java Edition 1.16.1 MCSR Wiki의 한국어 문서에서 사용하는 �
 | Fallback | 폴백 |
 | Controlled World | 연습 월드 |
 | Inventory Budgeting | 아이템 요구량 계산 |
+
