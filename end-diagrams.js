@@ -137,27 +137,6 @@ function renderEndDiagrams(a,section,ko,esc){
     g+=tx(61,17,L("N / −Z","북 / −Z"),label)+tx(388,17,L("S / +Z","남 / +Z"),'text-anchor="end" '+label);
     return svg(W,H,L("Side slice: two blocks on the north rim at H+1 and H+2; jump to the top bedrock at H+3","측면 단면: 북쪽 기반암 테두리 H+1·H+2에 두 블록, H+3 기반암 꼭대기로 점프"),g);
   }
-  function aimExample(title,tailAngle,dx,dy,secondary,desc){
-    // Screen-space movement measured against a texture pixel, not a block or monitor pixel.
-    const W=270,H=210,cx=135,cy=88,unit=50,r=53,rad=tailAngle*Math.PI/180;
-    let g='';
-    // 4-cell reference grid: four pixels meet at the marked central junction.
-    for(let i=-1;i<=0;i++)for(let j=-1;j<=0;j++)g+=rect(cx+i*unit,cy+j*unit,unit,unit,(i===j?'#283b38':'#304642'),'#648177','stroke-width="1.2"');
-    // Schematic dragon orientation outside grid; lines identify head vs tail.
-    const ux=Math.cos(rad),uy=Math.sin(rad),hx=cx-ux*78,hy=cy-uy*78,ex=cx+ux*78,ey=cy+uy*78;
-    g+=line(cx-ux*r,cy-uy*r,hx,hy,C.purple,'stroke-width="3"')+circle(hx,hy,7,C.purple);
-    g+=arrow(cx+ux*r,cy+uy*r,ex,ey,C.purple);
-    g+=tx(hx+(Math.abs(uy)>.9?13:0),hy+(Math.abs(uy)>.9?4:uy<-.35?-12:18),L("Head","머리"),(Math.abs(uy)>.9?'text-anchor="start"':middle)+' font-size="11" fill="'+C.purple+'"');
-    g+=tx(ex+(Math.abs(uy)>.9?13:0),ey+(Math.abs(uy)>.9?4:uy<-.35?-9:17),L("Tail","꼬리"),(Math.abs(uy)>.9?'text-anchor="start"':middle)+' font-size="11" fill="'+C.purple+'"');
-    g+=circle(cx,cy,4,C.white);
-    const fx=cx+dx*unit,fy=cy+dy*unit;
-    // Right-angle components make quarter/half-pixel differences explicit.
-    g+=line(cx,cy,fx,cy,C.green,'stroke-width="2" stroke-dasharray="3 3"')+line(fx,cy,fx,fy,C.green,'stroke-width="2" stroke-dasharray="3 3"');
-    g+=arrow(cx,cy,fx,fy,C.green)+circle(fx,fy,6,'none','stroke="'+C.green+'" stroke-width="2.3"');
-    if(secondary){const fx2=cx+secondary[0]*unit,fy2=cy+secondary[1]*unit;g+=arrow(cx,cy,fx2,fy2,C.green,true)+circle(fx2,fy2,6,'none','stroke="'+C.green+'" stroke-width="2"');}
-    g+=tx(cx,185,desc,middle+' font-size="12" fill="'+C.green+'" font-weight="700"')+tx(cx,201,L("1 square = 1 texture pixel","한 칸 = 텍스처 1픽셀"),middle+' font-size="10" fill="'+C.muted+'"');
-    return '<div class="end-aim-case"><strong>'+esc(title)+'</strong>'+svg(W,H,title,g)+'</div>';
-  }
   if(a.id==="half-bow"){
     if(section===2)return cap(L("Shooting height and aim","사격 높이와 조준"),L("Example only: three ordinary blocks on level endstone. The required elevation and bow aim vary with terrain and the target crystal; the curve is illustrative, not a calibrated trajectory.","예시: 평평한 엔드 돌 위 일반 블록 3개. 필요한 높이와 조준점은 지형·크리스탈에 따라 달라지며, 궤적은 실제 탄도 수치가 아닌 개략도입니다."),bowSide()+legend([[C.placed,L("Temporary blocks","임시 블록")],[C.yellow,L("Arrow path","화살 궤적")],[C.purple,L("Crystal","크리스탈")]]),[[L("Half-bow demonstration","하프보우 시연"),SOURCES.halfbowDemo[1]]]);
     if(section===3)return cap(L("Island layout & positioning","섬의 타워 배치와 이동 동선"),L("Viewed from spawn toward the fountain. Actual 1.16.1 obsidian spike block-center coordinates (X,Z); each crystal spawns at +0.5 in both axes. Height and cage assignments are seed-dependent, so no fixed shooting order is implied. North-side waiting and the east-side firing pillar are illustrative positions, not guaranteed perch targets.","스폰 플랫폼에서 둥지를 바라보는 방향입니다. 실제 1.16.1 흑요석 타워 블록 중심 좌표(X,Z)입니다. 크리스탈은 두 축 +0.5에 생성됩니다. 높이·철창 배정은 시드마다 달라 고정 사격 순서는 없습니다. 북쪽 대기와 동쪽 사격 기둥은 위치 예시이며 확정 착지를 보장하지 않습니다."),ringMap()+legend([[C.placedEdge,L("Shooting position","사격 지점")],[C.green,L("Player route","플레이어 이동")],[C.purple,L("Crystal / landing approach","크리스탈 / 착지 접근")]]),[[L("Tower generation code","타워 생성 코드"),SOURCES.spikeCode[1]],[L("Landing approach code","착지 접근 코드"),SOURCES.landingCode[1]]]);
@@ -165,17 +144,9 @@ function renderEndDiagrams(a,section,ko,esc){
   if(a.id==="one-shot"){
     if(section===4)return renderOneShotResearch(ko,esc);
     if(section===3){
-      const geometry=cap(L("Two-block jumpshot climb — example with southern approach","두 블록 점프샷 빌드업 — 남쪽 접근 예시"),L("H is the podium generation Y, not the player's standing Y. Build two ordinary blocks at (X=0,Z=−3,Y=H+1/H+2) on the northern bedrock rim, then jump to the central bedrock top (block Y=H+3, standing Y=H+4). Mirror/rotate for another incoming direction. Leave the central bedrock top unmodified.","H는 둥지 생성 기준 Y이며 스탠딩 Y가 아닙니다. 북쪽 기반암 테두리 (X=0,Z=−3,Y=H+1/H+2)에 일반 블록 2개를 쌓고 중앙 기반암 꼭대기(블록 Y=H+3, 스탠딩 Y=H+4)로 점프합니다. 접근 방향이 다르면 대칭·회전합니다. 중앙 기반암 꼭대기는 변경하지 않습니다."),'<div class="end-diagram-pair">'+fountainTop()+fountainSide()+'</div>'+legend([[C.bed,L("Bedrock","기반암")],[C.stone,L("End stone","엔드 돌")],[C.placed,L("Two climb blocks","빌드업 블록 2개")],[C.green,L("Player & jump","플레이어 및 점프")]]),[[L("Podium generation code","둥지 생성 코드"),SOURCES.podiumCode[1]],[L("General setup · 5:04","일반 셋업 · 5:04"),"https://www.youtube.com/watch?v=R3iebSGQPkU&t=304s"]]);
-      const aim=cap(L("Directional alignment — enlarged texture-pixel offsets","방향별 정렬 — 텍스처 픽셀 오프셋 확대"),L("Screen coordinates with the same downward camera orientation as the July guide. White dot = central texture junction; green target = move the player until the crosshair reaches it. Purple identifies head and tail. Each square is one texture pixel, NOT a block or a screen pixel. Mirror the X-facing and diagonal examples when the tail points left; rotate/mirror the Z example toward the actual head.","7월 튜토리얼과 동일한 하향 카메라 시점의 화면 좌표입니다. 흰 점은 중심 텍스처 교차점, 초록색 목표는 크로스헤어가 도달하도록 플레이어를 이동할 지점입니다. 보라색은 머리와 꼬리 방향입니다. 한 칸은 텍스처 1픽셀(블록·모니터 픽셀 아님). 꼬리가 왼쪽이면 X축·대각선 예시를 대칭 적용하고, Z축 예시는 실제 머리 쪽으로 회전·대칭 적용합니다."),'<div class="end-aim-grid">'+[
-        aimExample(L("X · tail upper-right","X축 · 꼬리 우상향"),-19,.25,-.5,null,L("right ¼ · up ½","오른쪽 ¼ · 위 ½")),
-        aimExample(L("X · tail lower-right","X축 · 꼬리 우하향"),19,.25,.5,null,L("right ¼ · down ½","오른쪽 ¼ · 아래 ½")),
-        aimExample(L("X · tail straight right","X축 · 꼬리 우측 수평"),0,.25,-.5,[.25,.5],L("right ¼ · either wing ½","오른쪽 ¼ · 위/아래 ½")),
-        aimExample(L("45° · tail upper-right","45° · 꼬리 우상향"),-45,.5,-.5,null,L("right ½ · up ½","오른쪽 ½ · 위 ½")),
-        aimExample(L("Z · head down","Z축 · 머리 아래"),-90,0,.5,null,L("head direction ½","머리 방향 ½"))
-      ].join("")+'</div>'+legend([[C.white,L("Texture center","텍스처 중심")],[C.green,L("Alignment point","정렬 지점")],[C.purple,L("Dragon orientation","드래곤 방향")]]),[[L("X-facing examples · 6:00","X축 예시 · 6:00"),"https://www.youtube.com/watch?v=R3iebSGQPkU&t=360s"],[L("45° / Z-facing · 8:52","45° / Z축 · 8:52"),"https://www.youtube.com/watch?v=R3iebSGQPkU&t=532s"]]);
-      return geometry+aim;
+      const geometry=cap(L("Two-block jumpshot climb — example with southern approach","두 블록 점프샷 빌드업 — 남쪽 접근 예시"),L("H is the podium generation Y, not the player's standing Y. Build two ordinary blocks at (X=0,Z=−3,Y=H+1/H+2) on the northern bedrock rim, then jump to the central bedrock top (block Y=H+3, standing Y=H+4). Mirror/rotate for another incoming direction. Keep the central bedrock top clear through landing; ordinary jumpshot uses the bare top. The separate delayed-block variant is explained in the tutorial.","H는 둥지 생성 기준 Y이며 스탠딩 Y가 아닙니다. 북쪽 기반암 테두리 (X=0,Z=−3,Y=H+1/H+2)에 일반 블록 2개를 쌓고 중앙 기반암 꼭대기(블록 Y=H+3, 스탠딩 Y=H+4)로 점프합니다. 접근 방향이 다르면 대칭·회전합니다. 착지 중 중앙 기반암 위를 비워두며 일반 점프샷은 기반암 위에서 실행합니다. 착지 후 블록 설치 변형은 별도 튜토리얼에 설명합니다."),'<div class="end-diagram-pair">'+fountainTop()+fountainSide()+'</div>'+legend([[C.bed,L("Bedrock","기반암")],[C.stone,L("End stone","엔드 돌")],[C.placed,L("Two climb blocks","빌드업 블록 2개")],[C.green,L("Player & jump","플레이어 및 점프")]]),[[L("Podium generation code","둥지 생성 코드"),SOURCES.podiumCode[1]],[L("General setup · 5:04","일반 셋업 · 5:04"),"https://www.youtube.com/watch?v=R3iebSGQPkU&t=304s"]]);
+      return geometry;
     }
   }
   return "";
 }
-

@@ -5,6 +5,7 @@ function renderPracticeVisual(key,a,ko,esc){
   if(key.startsWith("bastion-guide:"))return renderBastionGuideVisual(key,a,ko,esc);
   if(key.startsWith("end:"))return renderEndDiagrams(a,Number(key.split(":")[1]),ko,esc);
   if(key==="oneshot-explorer")return renderOneShotResearch(ko,esc,"explorer");
+  if(key==="oneshot-patterns")return renderOneShotResearch(ko,esc,"patterns");
   const C={bg:"#111c1b",grid:"#2c4039",white:"#eaf3ec",muted:"#b1c7bc",green:"#8fe6ac",blue:"#83c6ef",purple:"#bc9af6",gold:"#ffd28b",red:"#f3a6a1",stone:"#b8b78e",obs:"#43354f",iron:"#7d8c88"};
   const t=(x,y,v,extra="")=>'<text x="'+x+'" y="'+y+'" '+extra+'>'+esc(v)+'</text>';
   const r=(x,y,w,h,fill,stroke="none",extra="")=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" '+extra+'/>';
@@ -382,6 +383,49 @@ function renderPracticeVisual(key,a,ko,esc){
     }
     case "pearl-angle":return fig(L("O57 starting trials","O57 초기 시도"),table([L("Posture","자세"),L("F3 pitch","F3 피치"),L("After throw","투척 후")],[[L("Standing","노크라우치"),"−88.5°",L("Hold jump","점프 홀드")],[L("Crouching","웅크리기"),"−89°",L("Release crouch + hold jump","웅크리기 해제·점프 홀드")]]),L("Runner observations, not universal success thresholds.","러너 관찰 기반이며 보편적인 성공 경계값이 아닙니다."));
     case "one-hit-table":return fig(L("Priming counts · unenchanted, full cooldown","사전 타격 횟수 · 인챈트 없음·풀차징"),table([L("Weapon","무기"),L("Head hits","머리 타격"),L("Body hits","몸통 타격")],[[L("9-damage axe","9 대미지 도끼"),"5","1"],[L("Iron sword","철 검"),"8","1"]]),L("Ordinary non-critical hits. Previous sitting damage changes the count; do not force extra hits.","일반 노크리티컬 타격입니다. 이전 착지 대미지가 있다면 횟수를 재계산하고 추가 타격을 강행하지 않습니다."));
+    case "oneshot-center":{
+      const x=111,y=115,u=52;
+      // Original schematic; not a reproduction of the dragon's actual texture.
+      for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)g+=r(x+i*u,y+j*u,u,u,(i===0&&j===-1)||(i===-1&&j===0)?"#b9c7c1":"#283d36",C.grid);
+      g+=ln(x-u,y,x,y,C.gold,'stroke-width="3"')+ln(x,y,x,y-u,C.gold,'stroke-width="3"')+c(x,y,5,C.white,C.bg,'stroke-width="1.5"');
+      g+=t(137,32,L("Belly reference","배 중심 기준"),mid+' '+bold)+ar(205,80,x+6,y-5,C.gold,true);
+      g+=t(211,74,"C",bold+' fill="'+C.gold+'"')+t(137,234,L("Four-pixel junction (schematic)","픽셀 교차점 (개념도)"),mid+' '+sm);
+      // Animation chart, qualitative.
+      g+=ln(306,48,306,199,C.grid)+ln(306,199,513,199,C.grid);
+      g+='<path d="M 311 173 Q 338 185 360 137 T 404 82 T 452 138 T 508 173" fill="none" stroke="'+C.purple+'" stroke-width="3"/>';
+      g+=c(404,82,6,C.green)+t(404,62,L("Highest belly","배가 가장 높은 순간"),mid+' '+bold+' fill="'+C.green+'"');
+      g+=ln(404,89,404,198,C.green,'stroke-dasharray="4 4"')+t(404,218,L("Align once; do not chase","한 번 정렬 · 움직임 추적 금지"),mid+' '+sm);
+      g+=t(312,37,L("Rendered belly height","렌더링 배 높이"),bold);
+      return fig(L("Find the visual proxy for the true tickle spot","실제 tickle spot의 시각적 기준 찾기"),svg(540,251,L("Schematic light-gray texel junction and highest belly animation reference","연한 회색 텍스처 교차점 개념도와 배 애니메이션 정점"),g),L("The grid illustrates a junction, not copied texture art. Use the light-gray belly junction at its highest animation position when settled. The true C is server-side; do not chase rendered oscillation.","격자는 텍스처 교차점의 개념도이며 실제 텍스처 복제가 아닙니다. 착지가 안정되면 배 애니메이션이 가장 높을 때 연한 회색 픽셀 교차점을 기준으로 정렬합니다. 실제 C는 서버 기준이며 렌더링 움직임을 따라가지 않습니다."));
+    }
+    case "oneshot-friction":{
+      const x=166,w=272,y=51,rows=[0,1,2,3];
+      g+=t(17,23,L("Grounded ticks","지상 판정 틱"),bold)+t(x,23,L("Velocity retained · 3 ticks","3틱 후 속도 보존률"),bold)+t(523,23,L("Retained","보존률"),'text-anchor="end" '+sm);
+      for(const n of rows){
+        const rate=.546**n*.91**(3-n),py=y+n*44,col=n===0?C.green:n===1?C.gold:C.red;
+        g+=t(20,py+17,n+" "+L("grounded","지상"),bold)+r(x,py,w,25,"#2a3733",C.grid,'rx="3"')+r(x,py,w*rate,25,col,"none",'rx="3"')+t(503,py+17,(rate*100).toFixed(1)+"%",'text-anchor="end" '+bold+' fill="'+col+'"');
+      }
+      g+=t(x,237,L("Air: 0.91 / Ground: 0.546 per tick","공중: 0.91 / 지상: 0.546 (틱당)"),sm);
+      return fig(L("Why the standing shot can lose damage","스탠딩샷 대미지가 낮아질 수 있는 이유"),svg(540,255,L("Three-tick retained horizontal velocity, zero to three grounded ticks","지상 0~3틱일 때 3틱 후 수평 속도 보존률"),g),L("Simplified coasting model with no fresh force or collision. Ground/air state must be checked in real play; not every standing attempt spends three grounded ticks.","추가 넉백과 충돌이 없는 단순 감쇠 모델입니다. 실제 지상·공중 판정을 확인해야 하며 스탠딩 시도마다 3틱 모두 지상이라는 뜻은 아닙니다."));
+    }
+    case "oneshot-height":{
+      const base=208,S=57,Y=h=>base-h*S;
+      for(const [i,h,name] of [[0,1.52,L("Bare stand","일반 서기")],[1,1.94,L("Jump t1","점프 1틱")],[2,2.27,L("Jump t2","점프 2틱")],[3,2.52,L("Jump t3","점프 3틱")],[4,2.52,L("Extra block","추가 블록")]]){
+        const x=64+i*103;
+        g+=b(x-21,base,42,C.iron);
+        if(i===4)g+=r(x-21,base-S,42,S,C.obs,C.purple,'stroke-width="1.5"');
+        const fy=Y(i===4?1:h-1.52),eye=Y(h);
+        g+=r(x-8,fy-1.36*S,16,1.36*S,C.green,C.grid,'rx="3"')+c(x,fy-1.58*S,11,C.green);
+        g+=ln(x,eye,x+27,eye,C.gold,'stroke-dasharray="3 3"')+c(x+27,eye,4,C.gold)+t(x+28,eye-8,"+"+h.toFixed(2),mid+' '+sm+' fill="'+C.gold+'"');
+        g+=t(x,base+59,name,mid+' '+bold);
+      }
+      g+=ln(50,Y(2.52),517,Y(2.52),C.purple,'stroke-dasharray="5 6" opacity=".8"');
+      g+=t(270,27,L("Same arrow origin height, not same friction","같은 화살 시작 높이, 다른 마찰"),mid+' '+bold);
+      return fig(L("Standing extra block vs ordinary jump","추가 블록 스탠딩과 일반 점프 비교"),svg(540,285,L("Arrow origin relative to bare bedrock standing feet, jump ticks and standing extra block","맨 기반암 위 발 높이 기준 화살 생성 위치와 추가 블록"),g),L("Numbers are arrow spawn Y measured from bare-bedrock standing feet, not the physical feet Y. Extra block after fully settled perch only. Vertical positions are proportional; player silhouettes are illustrative.","수치는 맨 기반암 위 발 높이 기준 화살 생성 Y이며 실제 발 Y가 아닙니다. 드래곤 착지가 완전히 안정된 뒤에만 블록을 추가합니다. 높이는 비례하며 플레이어 그림은 개략적입니다."));
+    }
+    case "oneshot-errors":{
+      return fig(L("Invisible alignment error · yaw only","보이지 않는 정렬 오차 · yaw 성분"),table([L("Yaw discrepancy","yaw 차이"),L("Center shift (texture px)","중심 이동 (텍스처 픽셀)"),L("Compared with ¼ px","¼픽셀 대비")],[["0.5°","0.070",L("28%","28%")],["1°","0.140","56%"],["2°","0.279","112%"]]),L("Server center shift from 0.5-block headward offset alone. Render animation, exact position, collisions, and timing can add further error; the theoretical minimum over every possible failure is zero damage.","서버 중심의 머리 방향 0.5블록 회전 성분만 분리한 값입니다. 배 애니메이션·실제 위치·충돌·타이밍 오차도 존재합니다. 모든 실패 조건을 포함한 이론적 최소 대미지는 0입니다."));
+    }
     case "oneshot-input":return fig(L("Jumpshot input sequence","점프샷 입력 순서"),flow([[L("Fixed camera","시점 고정"),L("Bow off-hand","보조 손 활")],[L("Together","동시 입력"),"Space + LMB + RMB"],[L("Near jump apex","점프 정점 부근"),L("Release RMB","우클릭 해제")],[L("After shot","발사 후"),L("Hold camera, recover","시점 고정·리커버리")]]));
     default:return "";
   }

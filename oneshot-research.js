@@ -1,5 +1,5 @@
-/* Original, source-derived diagrams of arbitrary-yaw damageless jumpshot.
-   This is a horizontal geometric model, not a game physics simulator. */
+/* Project-developed adaptive quarter-pixel alignment (December 28).
+   Source-derived geometric/velocity estimates; no all-seed game guarantee. */
 Object.assign(SOURCES,{
   oneShotParts:["1.16.1 decompiled source: body, wing and head positions (EnderDragon.aiStep)","https://github.com/MCFireworkDev/MinecraftDeobfuscated-Mojang/blob/1.16.1/minecraft/src/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java#L266-L290"],
   oneShotPush:["1.16.1 decompiled source: wing knockback (EnderDragon.knockBack)","https://github.com/MCFireworkDev/MinecraftDeobfuscated-Mojang/blob/1.16.1/minecraft/src/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java#L375-L391"],
@@ -10,109 +10,98 @@ Object.assign(SOURCES,{
 });
 {
   const a=ARTICLES.find(a=>a.id==="one-shot");
-  a.sources.push("oneShotParts","oneShotPush","oneShotMovement","oneShotAxes","oneShotYawUpdate","oneShotScanYaw","spikeCode");
-  a.sections.splice(4,0,["Arbitrary dragon direction — theory & alignment selector","임의 방향 정렬 — 이론과 조준점 선택",[
-    "The July tutorial demonstrates X-facing, 45° and Z-facing dragons. The following extension comes from analysis of the Java 1.16.1 decompiled code, not from tested arbitrary-yaw runs. It separates the direction of the push, the projected hitbox that an arrow might enter, and the risk of losing velocity to a block. The interactive diagram uses world X/Z viewed from above; rotate the picture mentally to match the camera you actually use.",
-    "Find the body center C, not the dragon entity origin D. With dragon model yaw θ (θ = 0 means head toward −Z), define the unit head vector H = (sin θ, −cos θ), tail T = −H and wing axis W = (cos θ, sin θ). The code places C = D + 0.5H and the wing centers at D ± 4.5W = C ± 4.5W + 0.5T. Head and neck are approximately C + 6H and C + 5H when settled, with additional rotation and vertical terms in the code. Each wing has a world-axis-aligned 4 × 4 block horizontal hitbox, not a rotated rectangle. The approximate gray-pixel junction from the general setup is a visual reference for C; do not use the entity origin or a fixed fountain pixel when the dragon has shifted.",
-    "General wing rule: offset from C by ½ texture pixel toward either wing and ¼ toward the tail. In a flat 1/16-block model texel plane, P = C + (±0.03125W + 0.015625T) blocks. This is a dragon-local vector, not a fixed screen-right and screen-up move. Knockback points away from C along the offset, i.e. along ±2W + T, at arctan(1/2) = 26.565° tailward from the wing axis. At a wingward distance of 4.5 blocks, that horizontal ray is 2.25 blocks tailward while the wing center is only 0.5 tailward. The difference is 1.75 blocks along T; every world-axis component is at most 1.75, inside the wing's ±2-block horizontal bounds at any yaw. This proves a horizontal projection intersection, not a real arrow hit: Y, neck/body interception, exact alignment, the dragon's motion, and tick timing are separate.",
-    "The push vector is Δv = 4(P−C)/|P−C|² in X/Z for each qualifying wing, plus 0.2 vertically. At the wing offset, r = √5/64 ≈ 0.03494 blocks and the horizontal magnitude is about 114.49 blocks/tick per push (about 228.97 if both wing pushes apply with the same position before collision/damping). The code checks both wings' expanded boxes; the player must also overlap the vertical range and satisfy the server/dragon hurt-time condition. These are instantaneous mathematical estimates, not a measured launch speed or guaranteed damage. The arrow inherits the player's horizontal velocity at firing; phase and collision determine whether it can do useful damage.",
-    "Why Z-facing differs: for a dragon whose head/tail point along Z, both wing candidates are mainly X-directed. At high speed a player moving near the island center along X can collide with the east/west obsidian towers and lose that velocity component before firing. Entity.move zeros a collided component, and the bounding-box routines resolve Y first, then whichever horizontal displacement has larger magnitude (X first in a tie). The ten generated tower centers leave a wider corridor along X≈0 in the Z direction than along Z≈0 in X. This is a reason to prefer a Z-dominant candidate; exact collision depends on height, obstacles, current speed, and position. The tutorial's Z-facing alternative is P = C + (1/32)H (½ pixel headward), providing a head-directed horizontal ray through the neck/head region instead of a wing. It has a nominal push of 128 blocks/tick per wing before collisions. The bonk explanation is source-supported inference, not a measured comparison of the two methods.",
-    "Final alignment rule: compare all three candidates at every yaw. From the body center C, in texture pixels, they are ½H (head), ½W + ¼T (one wing), and −½W + ¼T (other wing). Choose the horizontal direction closest to either world Z direction (+Z or −Z). Calculate α = atan2(|dX|, |dZ|) in degrees for each offset d; choose the smallest α. Equivalently maximize |dZ|/√(dX²+dZ²), not raw |dZ| or |dZ|−|dX|, because head and wing offsets differ in length. A wing being merely Z-dominant does not give it priority over the head. At an exact angular tie both candidates are equivalent by the rule; the explorer highlights W+, then W−, then head only as a deterministic display convention, not a proven advantage. When tied or nearly tied, choose the clearer actual route.",
-    "Derived switching angle: φ = atan2(|Hx|, |Hz|) is the smallest head-axis deviation from Z in 0°–90°. The head candidate has deviation φ; the nearer wing candidate has deviation |63.43495° − φ|. The head wins for φ < approximately 31.7175°, the nearer wing wins for φ > approximately 31.7175°, and they tie at the exact boundary. At φ=90° both wings are equally close to Z. The source updates floating-point yaw by angular velocity in flight and while sitting/scanning, so yaw is not snapped to 45° directions. Intermediate orientations are possible; the actual settled-angle distribution has not been measured.",
-    "Other towers can also cancel momentum. If Z movement is resolved first but its endpoint stays inside the tower ring, the following X motion can hit another tower intersecting the segment and the player's height. Standard towers have Z block centers from −40 to +39 and radius 2–5 blocks. Reaching an absolute world Z endpoint of at least 46 blocks before X movement is a conservative sufficient condition to clear the normal tower footprints, assuming no other obstacles; not a necessary threshold or a guaranteed safe launch. Z dominance alone does not guarantee enough first-axis travel, hitbox intersection, or momentum at firing.",
-    "The diagram recommends a candidate only by horizontal geometry and axis order. It does not model the exact rendered UV mapping, the live server's subpixel position, vertical hitbox overlap, delayed head/neck rotations, velocity resets, collision shapes, the arrow's spread, the takeoff tick, or category-specific mods. In particular, the tutorial's fixed screen offsets for X/45°/Z above remain the demonstrated reference patterns; this continuous rotation predicts different world-axis offsets (for example at model yaw 45°, one wing candidate is about +0.177 X, +0.530 Z texels). Do not equate them with the video's fixed screen-axis ½ + ½ example; this is a hypothesis for practice across intermediate directions, not a replacement proven to have the same success rate."
+  a.underResearch=true;
+  a.sources.push("oneShotParts","oneShotPush","oneShotMovement","oneShotAxes","oneShotYawUpdate","oneShotScanYaw","spikeCode","livingCode","playerCode");
+  a.sections.splice(4,0,["Adaptive quarter-pixel method — theory","적응형 ¼픽셀 방식 — 이론",[
+    "The new project recipe aims around a radius of 0.23–0.25 texture px from the true tickle spot. With dragon model yaw θ (0 means head toward −Z), use a head unit vector H=(sin θ, −cos θ), tail T=−H and wing W=(cos θ, sin θ). The server body-hitbox center is C=D+0.5H where D is the entity origin. The wing centers are D±4.5W=C±4.5W+0.5T. Head and neck are approximately C+6H and C+5H when settled. Each wing is a world-axis-aligned 4×4-block horizontal box. Exact Y and head/neck rotation still matter.",
+    "Practical offsets from C in texture pixels: near Z, 0.25H; diagonal, ±0.22W+0.08T; near X, ±0.25W. The diagonal radius is sqrt(0.22²+0.08²)≈0.234. In a flat texel model, divide by 16 for blocks; 0.25 px≈0.015625 blocks, the diagonal radius≈0.01463 blocks. The offset points away from C along the intended knockback direction; align the player rather than simply moving the crosshair.",
+    "Representative source-model samples, with φ=atan2(|Hx|,|Hz|) measured from the closest world Z direction: φ=0°,15°,30° → 0.234 headward; 45° → 0.223 wingward+0.072 tailward; 60° → 0.229 wingward+0.049 tailward; 75° → 0.233 wingward+0.024 tailward; 90° → 0.234 wingward. These are reference calculations. The practical rounded diagonal 0.22+0.08 is the adopted rule. The research did not establish exact region boundaries or a universally correct signed wing; mirror as appropriate and inspect the actual route. The explorer displays the nearest reference sample, not a newly proven switch rule.",
+    "A single qualifying wing contributes horizontal magnitude 4/r, where r is true player-to-C distance in blocks; two qualifying pushes at the same position contribute 8/r (before collisions and damping). At radius 0.234 texel the idealized single/double push is about 274/547 blocks/tick; at ¼ texel it is 256/512. Do not interpret this as measured projectile speed: overlap, hurt-time, multiple ticks, movement, phase and friction change actual launch velocity. Opposite a wing, the horizontal arrow ray can traverse the wing's box; the 3D hit still depends on Y, other dragon parts, movement and projectile collision.",
+    "A normal unenchanted arrow uses d=ceil(2 × speed). A non-head hit is scaled to d/4+min(d,1); a full-health 200 HP non-head kill requires approximately 398 blocks/tick on impact, while a primed dragon with 150 HP needs roughly 298. The research targeted about 450 blocks/tick as a model margin. This is why a very small offset and momentum conservation matter: doubling r halves ideal push. These are damage thresholds, not promised speed or guaranteed kill conditions.",
+    "The Z corridor still has value when choosing a viable direction. Entity.move zeroes collided velocity components; collision resolves Y first, then the larger horizontal displacement (X first on a tie). Any tower whose footprint and height intersect the movement can cancel momentum; even a Z-first move can hit another tower during X movement if its first-axis endpoint remains in the ring. This does not imply that a geometric Z-aligned offset always hits the dragon or avoids collisions.",
+    "True C is distinct from the rendered belly. Animation can shift the apparent reference by roughly 0.39 texture pixel in the earlier model. The server uses current yaw while the renderer may use historical rotation. A yaw difference of 0.5° displaces the center contribution (0.5 blocks from D) about 0.070 px, 1° about 0.140 px, and 2° about 0.279 px — comparable to the aim radius. Headward alignment is especially sensitive to longitudinal error. Use the highest-belly cue when settled, keep the camera fixed, recheck orientation after motion. The displacement values isolate yaw, not all combined errors."
   ],[
-    "7월 튜토리얼은 X축·45°·Z축 드래곤을 시연합니다. 아래의 임의 방향 확장은 Java 1.16.1 디컴파일 코드와 기하학을 바탕으로 한 이론이며, 임의 yaw에서 인게임 성공률을 검증한 결과는 아닙니다. 넉백 방향, 화살이 통과할 가능성이 있는 히트박스의 수평 투영, 블록 충돌로 인한 속도 손실 위험을 분리하여 판단합니다. 대화형 도해는 월드 X/Z의 하향 평면도이며 실제 카메라 방향에 맞게 회전해서 이해합니다.",
-    "드래곤 엔티티 원점 D가 아니라 몸통 중심 C를 찾습니다. 모델 yaw θ(θ=0이면 머리가 −Z)를 기준으로 머리 단위벡터 H=(sin θ, −cos θ), 꼬리 T=−H, 날개 축 W=(cos θ, sin θ)로 정의합니다. 코드에서 C=D+0.5H, 날개 중심은 D±4.5W=C±4.5W+0.5T입니다. 드래곤이 안정된 상태의 머리와 목은 각각 대략 C+6H, C+5H에 있고 실제 코드는 회전·수직 보정도 적용합니다. 각 날개의 수평 히트박스는 월드 축에 정렬된 4×4블록 사각형이며 드래곤과 함께 회전하는 사각형이 아닙니다. 일반 셋업의 회색 텍스처 접점은 C를 찾기 위한 시각적 기준입니다. 드래곤이 움직였다면 엔티티 원점이나 둥지의 고정 픽셀을 기준으로 삼지 않습니다.",
-    "일반 날개 정렬 규칙: C에서 한쪽 날개 방향으로 텍스처 ½픽셀, 꼬리 방향으로 ¼픽셀 이동합니다. 평평한 1/16블록 텍스처 픽셀을 가정하면 P=C+(±0.03125W+0.015625T)블록입니다. 이는 드래곤에 상대적인 벡터이며 항상 화면 오른쪽·위쪽을 뜻하지 않습니다. 넉백은 C에서 P로 향하므로 ±2W+T 방향, 즉 날개 축에서 꼬리 쪽으로 arctan(1/2)=26.565° 기울어집니다. 날개 축을 따라 4.5블록 떨어진 곳에서 이 직선은 꼬리 쪽으로 2.25블록에 도달하고, 날개 중심은 꼬리 쪽 0.5블록이므로 차이는 1.75블록입니다. 모든 월드 축 성분의 절댓값이 1.75 이하로 날개 히트박스의 ±2블록 범위 안에 들어갑니다. 따라서 모든 yaw에 대해 수평 투영상 교차가 성립합니다. 단, 실제 화살의 적중을 증명하는 것은 아닙니다. 높이·목/몸통의 선행 충돌·드래곤 움직임·틱 타이밍은 별도 조건입니다.",
-    "한 날개 조건을 만족할 때 X/Z 속도 증가량은 Δv=4(P−C)/|P−C|²이며 수직 성분은 +0.2입니다. 날개 정렬의 r=√5/64≈0.03494블록에서 수평 증가량의 크기는 날개당 약 114.49블록/틱(두 날개가 동일 위치에서 연속 적용되면 충돌·감쇠 전 약 228.97)입니다. 코드는 두 날개의 확장된 히트박스를 각각 검사하며 플레이어의 수직 범위 겹침 및 서버/드래곤 피격 쿨다운 조건도 충족해야 합니다. 이 수치는 순간적인 이론상 속도 증가량이지 실측 발사 속도 또는 보장된 대미지가 아닙니다. 화살은 발사 시 플레이어의 수평 속도를 상속하므로 실제 대미지는 페이즈와 충돌 여부에 달려 있습니다.",
-    "Z축 예외의 이유: 드래곤 머리·꼬리가 Z축을 향하면 두 날개 정렬 후보 모두 X축 성분이 큽니다. 섬 중앙 부근에서 X축으로 고속 이동하면 동·서쪽 흑요석 타워에 부딪혀 발사 전에 속도 성분을 잃을 수 있습니다. Entity.move는 충돌한 속도 성분을 0으로 만들며, 충돌 계산은 Y축을 먼저 처리한 다음 절대 이동량이 큰 수평 축을 먼저 처리합니다(동률이면 X가 먼저). 실제 타워 10개 중심을 보면 X≈0인 Z축 방향 통로가 Z≈0인 X축 방향보다 넓습니다. 따라서 Z축 성분이 큰 후보를 선호할 근거가 있으나 충돌 여부는 높이·장애물·현재 속도·위치에도 의존합니다. 튜토리얼의 Z축 대안은 P=C+(1/32)H, 즉 머리 방향 ½픽셀입니다. 날개 대신 목/머리 영역을 향하는 수평 후보이며 충돌 전 이론상 넉백은 날개당 128블록/틱입니다. 타워에 부딪히는 현상(본크)에 대한 설명은 소스 기반 추론이지 두 방식의 성공률 실험 결과가 아닙니다.",
-    "최종 정렬 규칙: 모든 yaw에서 세 후보를 동등하게 비교합니다. 몸통 중심 C로부터 텍스처 픽셀 기준 ½H(머리), ½W+¼T(한쪽 날개), −½W+¼T(반대쪽 날개) 중 월드 +Z 또는 −Z에 가장 가까운 수평 방향을 선택합니다. 후보 벡터 d마다 Z축 이격각 α=atan2(|dX|, |dZ|)를 도 단위로 계산해 가장 작은 것을 고릅니다(0°이면 Z축과 일치). 동치로 정규화된 |dZ|/√(dX²+dZ²)가 최대인 후보를 선택합니다. 머리와 날개 오프셋 길이가 다르므로 원시 |dZ|나 |dZ|−|dX|로 비교하지 않습니다. 날개가 단순히 Z축 우세라는 이유로 먼저 선택하지 않습니다. 정확한 각도 동률의 후보는 동등하며 탐색기는 표시를 일관되게 하기 위해 W+, W−, 머리 순서로 선택할 뿐, 실전 우위를 뜻하지 않습니다. 동률 또는 근소한 차이라면 실제로 경로가 더 뚫린 후보를 선택합니다.",
-    "전환각 유도: 머리 방향 H가 Z축과 이루는 최소각을 φ=atan2(|Hx|, |Hz|)로 정의합니다(0°–90°). 머리 후보의 이격각은 φ이고, 두 날개 후보 중 Z축에 더 가까운 후보의 이격각은 |63.43495°−φ|입니다. 따라서 약 31.7175° 미만이면 머리, 초과하면 더 가까운 날개를 선택하고 정확한 경계에서는 동률입니다. φ=90°이면 두 날개 후보가 동률입니다. 코드는 비행 중 및 착지 후 탐색 중 부동소수점 각속도로 yaw를 갱신하며 45° 단위로 고정하지 않습니다. 중간 각도도 발생할 수 있지만 실제 착지 방향 분포를 측정한 것은 아닙니다.",
-    "다른 타워도 속도를 상쇄할 수 있습니다. Z축 이동이 먼저 처리되어도 첫 이동의 끝점이 타워 링 안이면 이어지는 X축 이동이 플레이어 높이와 겹치는 다른 타워에 충돌할 수 있습니다. 일반 타워의 정수 Z 중심은 −40~+39, 반경은 2~5블록입니다. X축 이동 전에 절대 월드 Z 좌표가 46블록 이상이면 일반 타워의 수평 범위를 벗어나는 보수적인 충분조건입니다(다른 장애물이 없다고 가정). 이는 필수 거리나 실제 성공 보장이 아닙니다. Z축 우세만으로 첫 축의 이동 거리, 히트박스 교차, 화살 발사 시점의 속도 보존을 보장하지 않습니다.",
-    "아래 도해의 추천은 수평 기하와 축 처리 순서만 반영합니다. 정확한 렌더링 UV 매핑, 서버의 실제 서브픽셀 위치, 수직 히트박스 겹침, 목/머리 회전 지연, 속도 초기화, 충돌 모양, 화살의 오차, 이륙 틱, 카테고리별 모드를 시뮬레이션하지 않습니다. 위의 튜토리얼에서 공개적으로 시연된 X/45°/Z축 화면 오프셋은 그대로 참고하며, 연속 회전 규칙의 월드 축 오프셋은 다를 수 있습니다(예: 모델 yaw 45°에서 날개 후보 하나는 약 X +0.177, Z +0.530픽셀). 이를 영상의 고정 화면 축 ½+½ 예시와 동일시하지 않습니다. 중간 각도를 연습하기 위한 가설입니다."
+    "새 전략은 실제 tickle spot 기준 반경 약 0.23~0.25 텍스처 픽셀을 이용합니다. 드래곤 모델 yaw θ(0이면 머리 −Z)에서 머리 단위벡터 H=(sin θ, −cos θ), 꼬리 T=−H, 날개 W=(cos θ, sin θ)로 정의합니다. 서버의 몸통 히트박스 중심은 C=D+0.5H(D는 엔티티 원점), 날개 중심은 D±4.5W=C±4.5W+0.5T입니다. 안정된 상태에서 머리·목은 대략 C+6H·C+5H입니다. 각 날개는 월드 축에 정렬된 4×4블록 수평 히트박스이며 실제 Y 및 머리·목 회전도 영향을 줍니다.",
+    "실전 텍스처 오프셋: Z축 근처는 C+0.25H, 대각선은 C±0.22W+0.08T, X축 근처는 C±0.25W입니다. 대각선 반경은 sqrt(0.22²+0.08²)≈0.234입니다. 평면 텍셀 모델의 블록 단위는 16으로 나눕니다. 0.25픽셀≈0.015625블록, 대각선 반경≈0.01463블록입니다. 오프셋은 C에서 의도한 넉백 방향으로 향합니다. 크로스헤어만 옮기는 것이 아니라 플레이어 위치를 정렬합니다.",
+    "φ=atan2(|Hx|,|Hz|)를 가까운 월드 Z축과의 이격각으로 정의합니다. 대표 모델값: φ=0°·15°·30° → 머리 0.234, 45° → 날개 0.223+꼬리 0.072, 60° → 날개 0.229+꼬리 0.049, 75° → 날개 0.233+꼬리 0.024, 90° → 날개 0.234입니다. 이는 대표 계산값이며 실전 채택값은 대각선 0.22+0.08입니다. 연구에서 정확한 경계각 또는 모든 방향에서 특정 날개를 고르는 법은 확정하지 않았습니다. 실제 방향에 대칭 적용하고 경로를 확인합니다. 탐색기는 가장 가까운 대표값을 표시할 뿐 새로운 전환 규칙을 검증한 것이 아닙니다.",
+    "실제 플레이어와 C 사이의 거리 r(블록)에서 조건을 만족한 날개 하나의 수평 넉백 크기는 4/r, 동일 위치에서 두 날개가 적용되면 충돌·감쇠 전 8/r입니다. 0.234픽셀에서 이상적 한 번/두 번 넉백은 약 274/547블록/틱, ¼픽셀에서는 256/512입니다. 이는 측정된 화살 속도가 아닙니다. 히트박스 겹침, 피격 쿨다운, 여러 틱, 이동, 페이즈, 마찰이 실제 속도를 바꿉니다. 날개 방향 수평 투영은 날개 히트박스를 통과할 수 있지만 실제 3차원 적중 여부는 Y, 다른 몸 부위, 이동, 화살 충돌에 좌우됩니다.",
+    "인챈트 없는 일반 화살의 원대미지는 d=ceil(2×속력)입니다. 머리 외 부위는 d/4+min(d,1)로 줄어듭니다. 200 HP 풀피 드래곤의 몸통·날개 처치에는 충돌 순간 약 398블록/틱, 사전 타격 후 150 HP라면 약 298블록/틱이 필요합니다. 연구에서는 여유를 위해 약 450블록/틱을 목표값으로 삼았습니다. 오프셋을 두 배로 늘리면 이상적 넉백이 반감되므로 작은 오프셋과 운동량 보존이 중요합니다. 이는 대미지 기준값이지 보장 발사 속도나 성공 조건은 아닙니다.",
+    "실행 가능한 방향을 선택할 때 Z축 통로도 중요한 요소입니다. Entity.move는 충돌한 속도 성분을 0으로 만들며 Y축 이후 이동량의 절댓값이 큰 수평 축부터 계산합니다(동률은 X축). 타워의 수평 범위와 높이가 경로와 겹치면 어느 타워든 운동량을 상쇄할 수 있습니다. Z축 우선이어도 첫 이동 후 타워 링 안에 있으면 X축 이동 중 다른 타워에 충돌할 수 있습니다. 수평 Z축 정렬이 화살 적중이나 충돌 회피를 항상 보장하지는 않습니다.",
+    "실제 C와 렌더링된 배 중심은 다릅니다. 앞선 모델에서 배 애니메이션에 따른 시각적 기준의 이동은 약 0.39픽셀에 이를 수 있습니다. 서버는 현재 yaw, 렌더러는 과거 회전값을 사용할 수 있습니다. 0.5° yaw 오차는 D에서 0.5블록 떨어진 C의 회전 성분을 약 0.070픽셀, 1°는 0.140픽셀, 2°는 0.279픽셀 이동시킵니다. 조준 반경과 비슷한 크기이며 머리 방향 정렬은 특히 종방향 오차에 민감합니다. 안정된 때 가장 높은 배 위치를 기준으로 정렬하고 시점을 고정한 뒤 움직임이 있었다면 방향을 다시 확인합니다. 수치는 yaw 성분만 분리한 값입니다."
+  ]]);
+  a.sections.push(["Delayed top block, friction and minimum damage","착지 후 블록·지상 마찰·최소 대미지",[
+    "An extra obsidian block may be placed at the center ONLY after the dragon has fully settled into its snapped sitting pose. Pre-placing it or placing during descent can change the fountain heightmap/landing target and cause a miscentered perch. Use the ordinary bare-centered jumpshot as the baseline. The delayed block is a separate standing variant to test, not the same setup with jump removed. Remove it before the next perch.",
+    "Arrow origin relative to bare-bedrock standing feet: standing on bare bedrock +1.52; jump tick 1 ≈+1.94, tick 2 ≈+2.27, tick 3 ≈+2.52 blocks. Standing on one extra block gives +2.52, matching the third jump tick's arrow starting height. This is not feet Y. The extra block can intersect the dragon or change its inWall state and reduce takeoff displacement (the model discussed a 20% reduction). Equal starting Y does not guarantee equal hitbox geometry, velocity or damage.",
+    "On ordinary stone-like support (slipperiness 0.6), grounded horizontal drag is 0.91×0.6=0.546; airborne is 0.91. In a simplified three-tick coast before arrow release, velocity fraction is 0.546^g × 0.91^(3−g) for g grounded ticks. With 0,1,2,3 grounded ticks retention is 75.4%,45.2%,27.1%,16.3%. Reaching ~398 blocks/tick for a full-health non-head hit would require initial speed ≈528,880,1467,2445 blocks/tick respectively (rounded calculations). The standing variant has uncertain server grounded state during a push; 2–3 grounded ticks are stress tests, not a claim of what always happens.",
+    "Even a small outward error can reduce velocity: with ¼ px intended, +0.05 px radially outward makes r=0.30 px and ideal two-push speed falls from 512 to about 427 blocks/tick before damping. In the earlier stress model one grounded tick plus 0.05 px outward error could fail; two grounded ticks could produce only partial damage (one example ≈140 HP under its assumed accumulated velocity). Actual minimum depends on how many pushes apply, collisions, exact position, arrow release and hit part. A miss, immunity or collision can make damage zero. No positive damage floor across all invisible errors or yaws has been measured.",
+    "For consistency, default to the ordinary jumpshot's airborne release. Do not force the standing variant until it is tested in your own run environment. Compare the two from the same perch, weapon counts and aim, recording actual arrow consumption, part hit, HP lost, launch height, release delay, and ground/air state in an allowed practice environment. If you see half or three-quarter damage, inspect ground friction, body-center mismatch, wrong wing/neck interception, release before TAKEOFF, or a tower bonk rather than increasing the aim radius."
+  ],[
+    "흑요석을 둥지 중앙 위에 추가하는 방식은 드래곤이 착지 위치에 스냅되어 완전히 안정된 이후에만 시도합니다. 미리 설치하거나 하강 중 설치하면 둥지 하이트맵/착지 목표가 바뀌어 중심이 어긋날 수 있습니다. 중앙을 비운 일반 점프샷이 기본입니다. 착지 이후 블록을 놓는 방식은 별도로 검증할 스탠딩 변형이며 점프만 제거한 동일 셋업이 아닙니다. 다음 착지 전 블록을 제거합니다.",
+    "맨 기반암 위 스탠딩 발 Y 기준 화살 시작 높이는 일반 서기 +1.52, 점프 1틱 +1.94, 2틱 +2.27, 3틱 +2.52블록입니다. 블록 하나를 추가한 위에서 서면 +2.52로 일반 점프 3틱째의 화살 시작 높이와 거의 같습니다. 발 Y가 아닌 화살 생성 높이입니다. 추가 블록이 드래곤과 겹쳐 inWall 상태를 유발하면 이륙 변위가 줄어들 수 있습니다(모델에서는 20% 감소 가능성을 고려). 높이가 같아도 히트박스 기하, 속도, 대미지가 동일하다는 뜻은 아닙니다.",
+    "일반 블록(미끄러움 계수 0.6) 위 지상 수평 감쇠는 0.91×0.6=0.546, 공중은 0.91입니다. 발사 전 3틱 동안 추가 넉백이나 충돌 없이 이동하는 단순 모델에서 지상 g틱의 속도 보존률은 0.546^g × 0.91^(3−g)입니다. 지상 0·1·2·3틱이면 각각 75.4%·45.2%·27.1%·16.3%가 남습니다. 풀피 몸통 처치 기준 약 398블록/틱을 확보하려면 초기 속도 약 528·880·1467·2445블록/틱이 필요합니다(반올림 계산). 실제 넉백 순간 스탠딩샷의 서버 지상 판정은 불확실하며 지상 2~3틱은 스트레스 테스트 조건이지 항상 발생한다는 뜻이 아닙니다.",
+    "작은 바깥쪽 정렬 오차도 속도를 줄입니다. ¼픽셀 목표에서 바깥쪽 +0.05픽셀 오차가 생겨 반경 0.30픽셀이 되면 감쇠 전 이상적 두 날개 넉백은 512에서 약 427블록/틱으로 줄어듭니다. 앞선 스트레스 모델에서는 지상 1틱과 +0.05픽셀 오차의 조합으로 실패할 수 있었고 지상 2틱에서는 부분 대미지(특정 누적 속도 가정의 예시 약 140 HP)가 나올 수 있었습니다. 실제 최소 대미지는 넉백 적용 횟수, 충돌, 정렬, 발사, 적중 부위에 따라 달라집니다. 빗맞음·화살 면역·충돌 시 0도 가능하며 모든 숨은 오차와 방향을 통틀어 양의 하한을 실측한 것은 아닙니다.",
+    "안정성을 위해 공중에서 발사하는 일반 점프샷을 기본으로 합니다. 스탠딩 변형은 실제 런 환경에서 비교 검증하기 전 강행하지 않습니다. 같은 착지와 무기별 타격 횟수, 조준 조건을 유지하고 허용된 연습 환경에서 화살 소비, 적중 부위, 감소 HP, 발사 높이, 발사 지연, 지상/공중 판정을 기록합니다. 절반 또는 ¾ 대미지만 들어갔다면 조준 반경을 늘리는 대신 지상 마찰, 몸통 중심 오차, 다른 부위 선행 적중, TAKEOFF 전 발사, 타워 충돌을 확인합니다."
   ]]);
 }
-let oneShotResearchYaw=30;
+let oneShotResearchYaw=45;
 const osaVec=(x,z)=>({x,z});
 const osaScale=(v,k)=>osaVec(v.x*k,v.z*k);
 const osaAdd=(a,b)=>osaVec(a.x+b.x,a.z+b.z);
-function oneShotYawModel(yaw){
-  const angle=yaw*Math.PI/180,H=osaVec(Math.sin(angle),-Math.cos(angle)),T=osaScale(H,-1),W=osaVec(Math.cos(angle),Math.sin(angle));
-  const choices=[
-    {id:"w1",delta:osaAdd(osaScale(W,.5),osaScale(T,.25)),wing:W},
-    {id:"w2",delta:osaAdd(osaScale(W,-.5),osaScale(T,.25)),wing:osaScale(W,-1)},
-    {id:"head",delta:osaScale(H,.5),wing:null}
-  ].map(c=>({...c,angleToZ:Math.atan2(Math.abs(c.delta.x),Math.abs(c.delta.z))*180/Math.PI,zFirst:Math.abs(c.delta.z)>Math.abs(c.delta.x)+1e-10}));
-  // Minimize angular deviation, not unnormalized components.
-  // Exact geometric ties use W+, W−, head for display only.
-  const min=Math.min(...choices.map(c=>c.angleToZ));
-  const tied=choices.filter(c=>Math.abs(c.angleToZ-min)<1e-9),best=tied[0];
-  const ranked=[...choices].sort((a,b)=>a.angleToZ-b.angleToZ);
-  return {H,T,W,choices,best,tied,nearTie:ranked[1].angleToZ-min<1};
+const oneShotReferenceSamples=[
+  {phi:0,head:.234,wing:0,tail:0},{phi:15,head:.234,wing:0,tail:0},{phi:30,head:.234,wing:0,tail:0},
+  {phi:45,head:0,wing:.223,tail:.072},{phi:60,head:0,wing:.229,tail:.049},{phi:75,head:0,wing:.233,tail:.024},{phi:90,head:0,wing:.234,tail:0}
+];
+function oneShotYawModel(yaw,pattern=null){
+  const a=yaw*Math.PI/180,H=osaVec(Math.sin(a),-Math.cos(a)),T=osaScale(H,-1),W=osaVec(Math.cos(a),Math.sin(a));
+  const phi=Math.atan2(Math.abs(H.x),Math.abs(H.z))*180/Math.PI;
+  const ref=pattern||oneShotReferenceSamples.reduce((p,q)=>Math.abs(q.phi-phi)<Math.abs(p.phi-phi)-1e-9?q:p);
+  const choices=ref.head?[{id:"head",delta:osaScale(H,ref.head)}]:[1,-1].map(s=>({id:s===1?"w1":"w2",delta:osaAdd(osaScale(W,s*ref.wing),osaScale(T,ref.tail))}));
+  return {phi,H,T,W,ref,choices:choices.map(c=>({...c,radius:Math.hypot(c.delta.x,c.delta.z),angleToZ:Math.atan2(Math.abs(c.delta.x),Math.abs(c.delta.z))*180/Math.PI}))};
+}
+function oneShotAimSVG(yaw,ko,esc,pattern=null){
+  const L=(en,kr)=>ko?kr:en,m=oneShotYawModel(yaw,pattern),{H,T,W,choices}=m;
+  const cx=180,cy=153,U=112,C={bg:"#111c1b",grid:"#344944",white:"#eaf3ec",muted:"#b1c7bc",green:"#8fe6ac",blue:"#82c8f5",purple:"#bc9af6",gold:"#ffd28b"};
+  const t=(x,y,s,a="")=>'<text x="'+x+'" y="'+y+'" '+a+'>'+esc(s)+'</text>';
+  const ln=(x,y,u,v,col,a="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+col+'" '+a+'/>';
+  const rect=(x,y,w,h,f,s="none",a="")=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" stroke="'+s+'" '+a+'/>';
+  const c=(x,y,r,f,s="none",a="")=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+s+'" '+a+'/>';
+  const at=v=>[cx+v.x*U,cy+v.z*U],mid='text-anchor="middle"',sm='font-size="10" fill="'+C.muted+'"';
+  const ar=(p,q,col,dash=false)=>{let a=Math.atan2(q[1]-p[1],q[0]-p[0]),d=7;return ln(...p,...q,col,'stroke-width="2.2" '+(dash?'stroke-dasharray="4 4"':''))+'<path d="M '+q[0]+' '+q[1]+' L '+(q[0]-d*Math.cos(a-.5))+' '+(q[1]-d*Math.sin(a-.5))+' L '+(q[0]-d*Math.cos(a+.5))+' '+(q[1]-d*Math.sin(a+.5))+' Z" fill="'+col+'"/>'};
+  let g=rect(0,0,360,326,C.bg,"none",'rx="8"');
+  for(let i=-1;i<1;i++)for(let j=-1;j<1;j++)g+=rect(cx+i*U,cy+j*U,U,U,(i===j?"#263a36":"#304640"),C.grid);
+  for(let k of [-.75,-.5,-.25,.25,.5,.75]){
+    g+=ln(cx+k*U,cy-U,cx+k*U,cy+U,C.grid,'stroke-dasharray="2 3"')+ln(cx-U,cy+k*U,cx+U,cy+k*U,C.grid,'stroke-dasharray="2 3"');
+  }
+  g+=c(cx,cy,.25*U,"none",C.gold,'stroke-dasharray="3 4" stroke-width="1.6"');
+  for(const [v,label] of [[H,L("Head","머리")],[T,L("Tail","꼬리")],[W,"W+"],[osaScale(W,-1),"W−"]]){
+    const p=at(osaScale(v,.76)),q=at(osaScale(v,.94));
+    g+=ar([cx,cy],p,C.purple,true)+t(q[0],q[1]+4,label,mid+' font-weight="700" fill="'+C.purple+'"');
+  }
+  for(const ch of choices){
+    const q=at(ch.delta),col=ch.id==="w2"?C.blue:C.green;
+    g+=ar([cx,cy],q,col)+c(...q,5,C.bg,col,'stroke-width="2.2"');
+  }
+  g+=c(cx,cy,3.5,C.white)+t(cx+7,cy+11,"C",'font-weight="700"');
+  g+=t(cx,19,"−Z",mid+' font-weight="700"')+t(cx,284,"+Z",mid+' font-weight="700"')+t(11,cy+4,"−X",sm)+t(349,cy+4,"+X",'text-anchor="end" '+sm);
+  g+=ln(28,303,56,303,C.gold,'stroke-width="2"')+ln(28,299,28,307,C.gold)+ln(56,299,56,307,C.gold)+t(61,307,L("¼ texel","¼텍셀"),sm);
+  g+=t(348,307,L("World top view","월드 하향 평면도"),'text-anchor="end" '+sm);
+  return '<svg class="end-diagram-svg" viewBox="0 0 360 326" role="img" aria-label="'+esc(L("Projected quarter-texel alignment points about true tickle spot C","실제 tickle spot C 주변 ¼텍셀 조준점"))+'" xmlns="http://www.w3.org/2000/svg"><g font-family="system-ui,sans-serif" font-size="12" fill="'+C.white+'">'+g+'</g></svg>';
+}
+function oneshotPatterns(ko,esc){
+  const L=(en,kr)=>ko?kr:en;
+  const cases=[
+    [0,{head:.25,wing:0,tail:0},L("Near Z","Z축 근처"),L("¼ toward head","머리 방향 ¼")],
+    [45,{head:0,wing:.22,tail:.08},L("Diagonal","대각선"),L("0.22 wing + 0.08 tail","날개 0.22 + 꼬리 0.08")],
+    [90,{head:0,wing:.25,tail:0},L("Near X","X축 근처"),L("¼ toward wing","날개 방향 ¼")]
+  ];
+  return '<figure class="end-diagram"><figcaption><strong>'+L("The three practical aiming patterns","실전 조준 유형 세 가지")+'</strong><span>'+L("White C = true tickle spot. Gold circle = quarter-texel radius. Green/blue = orientation-dependent mirrored candidates. Purple = local dragon directions. All graphics are original geometric views; move your player to the point, not just the camera.","흰 C=실제 tickle spot, 금색 원=¼텍셀 반경, 초록·파랑=방향에 따른 대칭 후보, 보라=드래곤 상대 방향입니다. 기하학적 확대도이며 카메라가 아니라 플레이어 위치를 이동합니다.")+'</span></figcaption><div class="end-aim-grid">'+cases.map(([yaw,p,h,d])=>'<div class="end-aim-case"><strong>'+esc(h)+'</strong>'+oneShotAimSVG(yaw,ko,esc,p)+'<p style="text-align:center;color:var(--accent);font-size:13px;margin:4px 0">'+esc(d)+'</p></div>').join("")+'</div></figure>';
 }
 function oneshotResearchGraphics(yaw,ko,esc){
-  const L=(en,kr)=>ko?kr:en,m=oneShotYawModel(yaw),{H,T,W,choices,best}=m;
-  const C={bg:"#111c1b",grid:"#344944",white:"#eaf3ec",muted:"#b1c7bc",green:"#8fe6ac",yellow:"#ffd28b",purple:"#bc9af6",blue:"#82c8f5",red:"#f4a79e"};
-  const n=x=>Math.abs(x)<.0005?"0.000":((x>0?"+":"")+x.toFixed(3));
-  const t=(x,y,s,attr="")=>'<text x="'+x+'" y="'+y+'" '+attr+'>'+esc(s)+'</text>';
-  const r=(x,y,w,h,fill,stroke="none",attr="")=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" '+attr+'/>';
-  const c=(x,y,rad,fill,stroke="none",attr="")=>'<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+fill+'" stroke="'+stroke+'" '+attr+'/>';
-  const line=(x1,y1,x2,y2,col,attr="")=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" '+attr+'/>';
-  const arrow=(p,q,col,dash=false)=>{
-    const a=Math.atan2(q[1]-p[1],q[0]-p[0]),h=8;
-    return line(...p,...q,col,'stroke-width="2.4" '+(dash?'stroke-dasharray="5 5"':''))+'<path d="M '+q[0]+' '+q[1]+' L '+(q[0]-h*Math.cos(a-.55))+' '+(q[1]-h*Math.sin(a-.55))+' L '+(q[0]-h*Math.cos(a+.55))+' '+(q[1]-h*Math.sin(a+.55))+' Z" fill="'+col+'"/>';
-  };
-  const svg=(w,h,label,g)=>'<svg class="end-diagram-svg" role="img" aria-label="'+esc(label)+'" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg"><title>'+esc(label)+'</title>'+r(0,0,w,h,C.bg,"none",'rx="10"')+'<g fill="'+C.white+'" font-family="system-ui,sans-serif" font-size="12" stroke-linecap="round" stroke-linejoin="round">'+g+'</g></svg>';
-  const center='text-anchor="middle"',small='font-size="11" fill="'+C.muted+'"', bold='font-weight="700"', col=ch=>ch.id===best.id?C.green:ch.id==="head"?C.yellow:C.blue;
-  // Actual world-AABB projected footprints: no rotation of the bounding boxes.
-  let g="",S=18,px=190,py=196;
-  const proj=v=>[px+v.x*S,py+v.z*S],box=(v,w,fill,stroke)=>{let [x,y]=proj(v);return r(x-w*S/2,y-w*S/2,w*S,w*S,fill,stroke,'stroke-width="1.3"')};
-  for(let i=-8;i<=8;i+=2){g+=line(px+i*S,py-8*S,px+i*S,py+8*S,C.grid)+line(px-8*S,py+i*S,px+8*S,py+i*S,C.grid)}
-  g+=line(px-151,py,px+151,py,C.muted,'stroke-dasharray="3 6" opacity=".55"')+line(px,py-151,px,py+151,C.muted,'stroke-dasharray="3 6" opacity=".55"');
-  g+=t(px,28,"−Z",center+' '+bold)+t(px,369,"+Z",center+' '+bold)+t(17,py+4,"−X",small)+t(361,py+4,"+X",'text-anchor="end" '+small);
-  g+=box(osaVec(0,0),5,"#33413e",C.muted);
-  for(let s of [1,-1]){
-    const w=osaAdd(osaScale(W,s*4.5),osaScale(T,.5)),p=proj(w);
-    g+=box(w,4,"#423851",C.purple)+c(...p,4,C.purple);
-    const sign=s===1?"W+":"W−";g+=t(p[0],p[1]-8,sign,center+' '+bold+' fill="'+C.purple+'"');
-  }
-  const head=osaScale(H,6),neck=osaScale(H,5);
-  g+=box(neck,3,"#674e3e",C.yellow)+box(head,1,"#9c7456",C.yellow);
-  g+=arrow(proj(osaVec(0,0)),proj(osaScale(H,7.6)),C.yellow,true);
-  const hp=proj(osaScale(H,7.85));g+=t(hp[0],hp[1]+4,L("H","머리"),center+' '+bold+' fill="'+C.yellow+'"');
-  const tp=proj(osaScale(T,7.1));g+=t(tp[0],tp[1]+4,L("T","꼬리"),center+' '+bold+' fill="'+C.muted+'"');
-  // Horizontal trajectory reaches 4.5 W + 2.25 T; the head candidate reaches neck/head zone.
-  for(const ch of [...choices].sort((a,b)=>(a.id===best.id)-(b.id===best.id))){
-    const q=ch.id==="head"?osaScale(H,5.7):osaAdd(osaScale(ch.wing,4.5),osaScale(T,2.25));
-    g+=arrow(proj(osaVec(0,0)),proj(q),col(ch),ch.id!==best.id);
-    if(ch.id!=="head")g+=c(...proj(q),4,C.bg,col(ch),'stroke-width="2"');
-  }
-  g+=c(px,py,5,C.white,C.bg,'stroke-width="1.5"')+t(px+8,py-8,"C",bold);
-  const d=proj(osaScale(T,.5));g+=c(...d,3,C.red)+t(d[0]+7,d[1]+13,"D",'fill="'+C.red+'"');
-  const geom=svg(380,388,L("Projected dragon hitboxes and three candidate trajectories","드래곤 히트박스 수평 투영과 조준 후보 3개의 경로"),g);
-  // Zoomed-world coordinate texel grid; plotted offsets are measured from body center.
-  g="";const P=190,Q=184,U=100,gridP=v=>[P+U*v.x,Q+U*v.z];
-  // Four central texels for clear ±1-pixel scale.
-  for(let i=-1;i<1;i++)for(let j=-1;j<1;j++)g+=r(P+i*U,Q+j*U,U,U,(i===j?"#233733":"#2c403a"),"#536c62",'stroke-width="1"');
-  for(const k of [-.5,-.25,.25,.5]){
-    g+=line(P+k*U,Q-U,P+k*U,Q+U,C.grid,'stroke-dasharray="2 4"')+line(P-U,Q+k*U,P+U,Q+k*U,C.grid,'stroke-dasharray="2 4"');
-  }
-  g+=t(P,30,"−Z",center+' '+bold)+t(P,329,"+Z",center+' '+bold)+t(18,Q+4,"−X",small)+t(362,Q+4,"+X",'text-anchor="end" '+small);
-  for(const [v,txt] of [[H,L("H","머리")],[T,L("T","꼬리")],[W,"W+"],[osaScale(W,-1),"W−"]]){
-    const far=gridP(osaScale(v,.89)),labelp=gridP(osaScale(v,1.12));
-    g+=arrow([P,Q],far,C.muted,true)+t(labelp[0],labelp[1]+4,txt,center+' '+small);
-  }
-  for(const ch of [...choices].sort((a,b)=>(a.id===best.id)-(b.id===best.id))){
-    const q=gridP(ch.delta);g+=arrow([P,Q],q,col(ch),ch.id!==best.id)+c(...q,ch.id===best.id?7:5,C.bg,col(ch),'stroke-width="2.5"');
-  }
-  g+=c(P,Q,4,C.white)+t(P+9,Q-10,"C",bold);
-  g+=line(20,350,120,350,C.muted,'stroke-width="1.8"')+line(20,345,20,355,C.muted)+line(120,345,120,355,C.muted)+t(70,369,L("1 texture px","텍스처 1픽셀"),center+' '+small);
-  g+=t(355,351,L("Green = suggested","초록 = 추천 후보"),'text-anchor="end" fill="'+C.green+'" '+bold)+t(355,369,L("Top view, not screen axes","월드 평면도 · 화면 축 아님"),'text-anchor="end" '+small);
-  const aim=svg(380,388,L("Magnified texel grid with computed offset points","텍스처 픽셀 격자와 계산된 후보 정렬 위치"),g);
-  const values=choices.map(ch=>'<tr class="'+(ch.id===best.id?'osa-selected':'')+'"><th scope="row">'+esc(ch.id==="head"?L("Head ½","머리 ½"):L("Wing ","날개 ")+(ch.id==="w1"?"+":"−")+' · ½ + ¼')+'</th><td>'+n(ch.delta.x)+'</td><td>'+n(ch.delta.z)+'</td><td>'+ch.angleToZ.toFixed(2)+'°</td><td>'+esc(ch.zFirst?L("Z first","Z 우선"):L("X first","X 우선"))+'</td></tr>').join("");
-  const recommendation=best.id==="head"?L("Headward ½ pixel","머리 방향 ½픽셀"):L("Wing ","날개 ")+(best.id==="w1"?"+":"−")+L(": ½ toward wing + ¼ toward tail"," 방향 ½ + 꼬리 방향 ¼픽셀");
-  return '<div class="osa-panels"><div><h4>'+L("Hitbox projection","히트박스 수평 투영")+'</h4>'+geom+'</div><div><h4>'+L("Alignment points · enlarged","정렬 위치 · 확대")+'</h4>'+aim+'</div></div><div class="osa-legend"><span style="--osa-key:'+C.green+'">'+L("Suggested candidate","추천 후보")+'</span><span style="--osa-key:'+C.blue+'">'+L("Other wing candidate","다른 날개 후보")+'</span><span style="--osa-key:'+C.yellow+'">'+L("Head / neck candidate","머리 / 목 후보")+'</span><span style="--osa-key:'+C.purple+'">'+L("Wing hitbox","날개 히트박스")+'</span></div><div class="osa-result"><strong>'+esc(recommendation)+' · '+best.angleToZ.toFixed(2)+'° '+L("from Z","Z축 이격각")+'</strong><p>'+L("Plane model only; verify clear route and actual hitbox height. ","수평 모델이며 경로 및 실제 히트박스 높이를 확인해야 합니다. ")+(m.tied.length>1?L("Angular tie: tied candidates are equivalent; display prefers W+, W−, then head. Check the actual route.","각도 동률입니다. 동률 후보는 동등하며 표시는 W+, W−, 머리 순입니다. 실제 경로를 확인하세요."):m.nearTie?L("Nearly tied: verify the actual route.","이격각 차이가 매우 작습니다. 실제 경로를 확인하세요."):"")+'</p></div><div class="osa-table-wrap"><table class="osa-table"><thead><tr><th>'+L("Candidate","후보")+'</th><th>ΔX (px)</th><th>ΔZ (px)</th><th>'+L("Angle to Z","Z축 이격각")+'</th><th>'+L("Axis order","충돌 처리")+'</th></tr></thead><tbody>'+values+'</tbody></table></div>';
+  const L=(en,kr)=>ko?kr:en,m=oneShotYawModel(yaw),p=m.ref;
+  const n=x=>Math.abs(x)<.0005?"0.000":(x>0?"+":"")+x.toFixed(3);
+  const row=ch=>'<tr><th scope="row">'+esc(ch.id==="head"?L("Head","머리"):ch.id==="w1"?"W+":"W−")+'</th><td>'+n(ch.delta.x)+'</td><td>'+n(ch.delta.z)+'</td><td>'+ch.radius.toFixed(3)+'</td><td>'+ch.angleToZ.toFixed(1)+'°</td></tr>';
+  const summary=p.head?L("Headward ", "머리 방향 ")+p.head.toFixed(3):L("Wingward ", "날개 방향 ")+p.wing.toFixed(3)+(p.tail?L(" + tailward ", " + 꼬리 방향 ")+p.tail.toFixed(3):"");
+  return '<div class="osa-panels"><div>'+oneShotAimSVG(yaw,ko,esc)+'</div><div><div class="osa-result"><strong>'+esc(summary)+' '+L("texel","텍셀")+'</strong><p>'+L("Actual angle from closest Z: ","현재 가까운 Z축 이격각: ")+m.phi.toFixed(1)+'° · '+L("Nearest reference: ","근접 대표값: ")+p.phi+'°</p><p>'+L("Both wing mirrors shown when applicable. No universal wing-selection or exact switch-angle rule was established.","날개 유형에서는 양쪽 대칭 후보를 표시합니다. 보편적 날개 선택과 정확한 전환각은 확정되지 않았습니다.")+'</p></div><div class="osa-table-wrap"><table class="osa-table"><thead><tr><th>'+L("Point","조준점")+'</th><th>ΔX</th><th>ΔZ</th><th>r (px)</th><th>'+L("From Z","Z축 이격")+'</th></tr></thead><tbody>'+m.choices.map(row).join("")+'</tbody></table></div></div></div>';
 }
 function oneshotBonkDiagram(ko,esc){
   const L=(en,kr)=>ko?kr:en;
@@ -150,44 +139,12 @@ function oneshotBonkDiagram(ko,esc){
   g+='</g>';
   return '<svg class="end-diagram-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(L("Spawn-oriented view of potential X-first tower collision versus Z corridor","스폰 기준 평면도: X축 우선 이동의 타워 충돌 위험과 Z축 통로"))+'" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>';
 }
-// Local wing/tail basis, drawn for a cardinal yaw. The 1.75-block residual
-// has magnitude < 2, so its component along every world axis is < 2 too.
-function oneshotWingProof(ko,esc){
-  const L=(en,kr)=>ko?kr:en,C=[110,135],U=54,w=353,cy=162,qy=256.5;
-  const t=(x,y,s,attr="")=>'<text x="'+x+'" y="'+y+'" '+attr+'>'+esc(s)+'</text>';
-  const l=(x1,y1,x2,y2,col,attr="")=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" '+attr+'/>';
-  const light='#b1c7bc',green='#8fe6ac',purple='#bc9af6',yellow='#ffd28b',white='#eaf3ec';
-  let g='<rect width="630" height="330" rx="10" fill="#111c1b"/><g font-family="system-ui,sans-serif" font-size="13" fill="'+white+'" stroke-linecap="round">';
-  g+='<rect x="245" y="54" width="216" height="216" fill="#3c354a" stroke="'+purple+'" stroke-width="1.5"/>';
-  g+=l(110,135,570,135,light,'stroke-dasharray="4 5" opacity=".65"')+l(110,135,110,297,light,'stroke-dasharray="4 5" opacity=".65"');
-  g+=t(570,127,L("Wing axis (W)","날개 축 (W)"),'text-anchor="end" fill="'+light+'"')+t(110,317,L("Tail axis (T)","꼬리 축 (T)"),'text-anchor="middle" fill="'+light+'"');
-  // 4.5W horizontal dimension.
-  g+=l(110,36,w,36,light)+l(110,30,110,42,light)+l(w,30,w,42,light)+l(110,43,110,127,light,'stroke-dasharray="3 5" opacity=".6"')+l(w,43,w,154,light,'stroke-dasharray="3 5" opacity=".6"');
-  g+=t((110+w)/2,26,L("4.5 blocks wingward","날개 방향 4.5블록"),'text-anchor="middle" font-weight="700"');
-  // C, D and projected hit-point. The small offset is too small to scale here.
-  g+='<circle cx="110" cy="135" r="5" fill="'+white+'"/><circle cx="110" cy="162" r="4" fill="#f4a79e"/><circle cx="353" cy="162" r="5" fill="'+purple+'"/>';
-  g+=t(100,129,"C",'text-anchor="end" font-weight="700"')+t(100,166,"D",'text-anchor="end" fill="#f4a79e"');
-  g+=t(w+10,155,L("Wing center","날개 중심"),'fill="'+purple+'" font-weight="700"')+t(453,67,L("4 × 4 hitbox","4 × 4 히트박스"),'text-anchor="end" fill="'+purple+'"');
-  // Ray 2W + T.
-  g+=l(110,135,w,qy,green,'stroke-width="2.8"')+'<circle cx="'+w+'" cy="'+qy+'" r="6" fill="#111c1b" stroke="'+green+'" stroke-width="2.5"/>';
-  g+='<path d="M 152 135 A 42 42 0 0 1 147.57 153.78" fill="none" stroke="'+yellow+'" stroke-width="2"/>';
-  g+=t(169,153,"26.565°",'fill="'+yellow+'" font-weight="700"');
-  g+=t(150,220,L("Push: 2W + T","넉백: 2W + T"),'fill="'+green+'" font-weight="700"');
-  g+=l(w,cy,478,cy,light,'stroke-dasharray="3 5"')+l(w,qy,478,qy,light,'stroke-dasharray="3 5"');
-  g+=l(478,cy,478,qy,yellow)+l(472,cy,484,cy,yellow)+l(472,qy,484,qy,yellow);
-  g+=t(488,210,L("1.75 blocks","1.75블록"),'fill="'+yellow+'" font-weight="700"')+t(488,228,L("inside ±2","±2 이내"),'fill="'+yellow+'"');
-  g+=l(545,135,545,162,light)+l(540,135,550,135,light)+l(540,162,550,162,light);
-  g+=t(556,153,"0.5",'fill="'+light+'"');
-  g+=l(353,263,353,287,green,'stroke-dasharray="3 5"')+t(353,301,L("Ray at 4.5W + 2.25T","직선: 4.5W + 2.25T"),'text-anchor="middle" fill="'+green+'" font-weight="700"');
-  g+='</g>';
-  return '<svg class="end-diagram-svg" viewBox="0 0 630 330" role="img" aria-label="'+esc(L("The 26.565-degree ray passes within 1.75 blocks of the wing center","26.565도 직선이 날개 중심에서 1.75블록 이내를 통과"))+'" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>';
-}
 function renderOneShotResearch(ko,esc,mode='all'){
   const L=(en,kr)=>ko?kr:en;
-  const proof='<figure class="end-diagram"><figcaption><strong>'+L("Why ½ wing + ¼ tail works in projection","날개 ½ + 꼬리 ¼의 기하학적 원리")+'</strong><span>'+L("Cardinal-yaw illustration in dragon-local axes. At 4.5W the ray reaches 2.25T; wing center is at 0.5T, leaving a 1.75-block difference. At any yaw each world-axis component of that difference is at most 1.75, inside the ±2 horizontal bounds. This is not a vertical or timing simulation.","월드 축과 일치하는 방향에서 그린 드래곤 상대 좌표 도해입니다. 4.5W 지점에서 직선은 2.25T, 날개 중심은 0.5T에 있으므로 차이는 1.75블록입니다. 임의 yaw에서도 차이 벡터의 월드 축 성분은 모두 1.75 이하로 수평 ±2 범위 안에 들어갑니다. 높이나 타이밍을 시뮬레이션하지 않습니다.")+'</span></figcaption><div class="end-diagram-scroll">'+oneshotWingProof(ko,esc)+'</div></figure>';
-  const explorer='<figure class="end-diagram osa-research" data-osa-lang="'+(ko?'ko':'en')+'"><figcaption><strong>'+L("Arbitrary-yaw alignment explorer","임의 yaw 조준점 탐색기")+'</strong><span>'+L("Change the dragon model yaw. All three offsets are compared by smallest angular deviation from either world Z direction. The table shows offsets and angles; this is not a success predictor.","드래곤 모델 yaw를 변경하면 세 후보 중 +Z 또는 −Z와 이루는 이격각이 가장 작은 것을 선택합니다. 표에 오프셋과 이격각을 표시하며 성공률을 예측하지 않습니다.")+'</span></figcaption><label class="osa-slider-label" for="osa-yaw">'+L("Dragon yaw","드래곤 yaw")+' <output id="osa-yaw-value" for="osa-yaw">'+oneShotResearchYaw+'°</output></label><input id="osa-yaw" aria-label="'+L("Dragon model yaw","드래곤 모델 yaw")+'" type="range" min="0" max="359.9" step="0.1" value="'+oneShotResearchYaw+'"><div class="osa-presets">'+[0,15,30,31.7,31.8,45,90,135,180,270].map(x=>'<button type="button" data-osa-yaw="'+x+'">'+x+'°</button>').join("")+'</div><div id="osa-graphics">'+oneshotResearchGraphics(oneShotResearchYaw,ko,esc)+'</div><div class="end-diagram-refs"><a href="'+SOURCES.oneShotParts[1]+'" target="_blank" rel="noreferrer">'+L("Part position code","히트박스 위치 코드")+' ↗</a><a href="'+SOURCES.oneShotPush[1]+'" target="_blank" rel="noreferrer">'+L("Knockback code","넉백 코드")+' ↗</a><a href="https://www.youtube.com/watch?v=R3iebSGQPkU&t=532s" target="_blank" rel="noreferrer">'+L("Tutorial · Z / 45°","튜토리얼 · Z축 / 45°")+' ↗</a></div></figure>';
-  const bonk='<figure class="end-diagram"><figcaption><strong>'+L("Why prefer Z? Collision-axis risk","왜 Z축을 선호할까? 충돌 축 위험")+'</strong><span>'+L("When the larger component is resolved first, high X velocity can reach a tower before Z movement. At equal height, a centered Z-first path has a clear gap between towers in this simplified view. If the first-axis endpoint is still inside the ring, subsequent X movement can hit another tower (dashed amber example). An endpoint at |Z| ≥ 46 is conservatively beyond standard tower footprints. Actual obstruction depends on heights, radius, terrain, launch height and position; not a guaranteed safe route.","큰 속도 성분의 축이 먼저 해결되므로 X축 우세 고속 이동은 Z축 이동 전에 타워에 도달할 수 있습니다. 이 단순화된 평면도에서는 중앙 Z축 우선 경로가 타워 사이 통로를 지납니다. 첫 Z축 이동이 링 안에서 끝나면 이어지는 X축 이동이 다른 타워에 충돌할 수도 있습니다(황색 점선 예시). |Z| ≥ 46인 끝점은 일반 타워 수평 범위 밖입니다. 실제 충돌 여부는 높이·반경, 지형, 발사 높이와 위치에 의존하므로 안전을 보장하지 않습니다.")+'</span></figcaption><div class="end-diagram-scroll">'+oneshotBonkDiagram(ko,esc)+'</div><div class="end-diagram-refs"><a href="'+SOURCES.oneShotAxes[1]+'" target="_blank" rel="noreferrer">'+L("Axis order code","충돌 축 처리 코드")+' ↗</a><a href="'+SOURCES.oneShotMovement[1]+'" target="_blank" rel="noreferrer">'+L("Velocity reset code","속도 초기화 코드")+' ↗</a><a href="'+SOURCES.spikeCode[1]+'" target="_blank" rel="noreferrer">'+L("Tower generation","타워 생성 코드")+' ↗</a></div></figure>';
-  return mode==='explorer'?explorer:mode==='theory'?proof+bonk:proof+explorer+bonk;
+  const refs='<div class="end-diagram-refs"><a href="'+SOURCES.oneShotParts[1]+'" target="_blank" rel="noreferrer">'+L("Body/wing position code","몸통·날개 위치 코드")+' ↗</a><a href="'+SOURCES.oneShotPush[1]+'" target="_blank" rel="noreferrer">'+L("Knockback code","넉백 코드")+' ↗</a></div>';
+  const explorer='<figure class="end-diagram osa-research" data-osa-lang="'+(ko?'ko':'en')+'"><figcaption><strong>'+L("Orientation explorer · representative samples","방향별 탐색기 · 대표 계산값")+'</strong><span>'+L("Rotate the model; 0° means head toward −Z. Nearest of the seven research reference angles is shown as a visualization convenience, not a validated decision threshold. The display uses the unrounded model samples, whereas the practical pattern cards use rounded offsets.","모델 방향을 돌려 확인합니다(0°는 머리 −Z). 연구 대표 각도 일곱 개 중 가까운 값을 표시하는 시각화 편의 기능이며 검증된 전환각이 아닙니다. 탐색기는 연구 계산값, 실전 유형은 반올림한 오프셋입니다.")+'</span></figcaption><label class="osa-slider-label" for="osa-yaw">'+L("Dragon model yaw","드래곤 모델 yaw")+' <output id="osa-yaw-value" for="osa-yaw">'+oneShotResearchYaw+'°</output></label><input id="osa-yaw" aria-label="'+L("Dragon model yaw","드래곤 모델 yaw")+'" type="range" min="0" max="359.9" step="0.1" value="'+oneShotResearchYaw+'"><div class="osa-presets">'+[0,15,30,45,60,75,90,135,180,225,270,315].map(x=>'<button type="button" data-osa-yaw="'+x+'">'+x+'°</button>').join("")+'</div><div id="osa-graphics">'+oneshotResearchGraphics(oneShotResearchYaw,ko,esc)+'</div><div class="osa-table-wrap"><table class="osa-table"><thead><tr><th>'+L("Angle from Z","Z축 이격각")+'</th><th>'+L("Head (px)","머리 (px)")+'</th><th>'+L("Wing (px)","날개 (px)")+'</th><th>'+L("Tail (px)","꼬리 (px)")+'</th></tr></thead><tbody>'+oneShotReferenceSamples.map(p=>'<tr><th scope="row">'+p.phi+'°</th><td>'+p.head.toFixed(3)+'</td><td>'+p.wing.toFixed(3)+'</td><td>'+p.tail.toFixed(3)+'</td></tr>').join("")+'</tbody></table></div>'+refs+'</figure>';
+  const bonk='<figure class="end-diagram"><figcaption><strong>'+L("Momentum and tower collision","운동량과 타워 충돌")+'</strong><span>'+L("When the larger component is resolved first, high X velocity can reach a tower before Z movement. Even Z-first movement can encounter another tower if the first step remains within the ring. Actual obstruction depends on tower heights/radii, terrain, launch position and Y. This explains one failure mode; it is not a rule for selecting an aim pattern.","큰 속도 성분 축이 먼저 해결되므로 X축 이동이 Z축 이동 전 타워에 도달할 수 있습니다. Z축 우선도 첫 이동 후 링 안에 남으면 다른 타워와 충돌할 수 있습니다. 실제 충돌은 높이·반경·지형·발사 위치와 Y에 따라 달라집니다. 실패 원인의 설명이며 조준 유형 선택 규칙은 아닙니다.")+'</span></figcaption><div class="end-diagram-scroll">'+oneshotBonkDiagram(ko,esc)+'</div><div class="end-diagram-refs"><a href="'+SOURCES.oneShotAxes[1]+'" target="_blank" rel="noreferrer">'+L("Axis order code","충돌 축 처리 코드")+' ↗</a><a href="'+SOURCES.oneShotMovement[1]+'" target="_blank" rel="noreferrer">'+L("Velocity reset code","속도 초기화 코드")+' ↗</a></div></figure>';
+  return mode==='patterns'?oneshotPatterns(ko,esc):mode==='explorer'?explorer:mode==='theory'?bonk:oneshotPatterns(ko,esc)+explorer+bonk;
 }
 function updateOneShotResearchYaw(value){
   const range=document.getElementById("osa-yaw"),graphic=document.getElementById("osa-graphics"),out=document.getElementById("osa-yaw-value");
@@ -202,4 +159,3 @@ if(typeof document!=="undefined"){
   document.addEventListener("input",e=>{if(e.target.id==="osa-yaw")updateOneShotResearchYaw(e.target.value)});
   document.addEventListener("click",e=>{const b=e.target.closest?.("[data-osa-yaw]");if(b)updateOneShotResearchYaw(b.dataset.osaYaw)});
 }
-
