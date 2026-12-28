@@ -315,7 +315,7 @@ function renderPracticeVisual(key,a,ko,esc){
       g+=ln(x+2*q,lower+20,334,lower+20,C.gold)+t(342,lower+24,L("Watch the cap","덮개 관측"),bold+' fill="'+C.gold+'"');
       g+=ln(x+2*q,lower+q+20,334,lower+q+20,C.purple)+t(342,lower+q+24,L("Protected marker","파괴 저항 기준 블록"),sm);
       g+=t(270,lower+2*q+27,L("Keep door and other cover closed","문과 나머지 엄폐는 닫힌 상태"),mid+' '+bold);
-      return fig(L("Observe from inside the room","엄폐실 내부에서 관측"),svg(540,lower+2*q+44,L("Illustrative section of a sealed room with offset glass floor at Y134, view down to a marker cap Y118 and protected block Y117; vertical interval compressed","엄폐실 안쪽에서 옆 열의 Y134 유리 바닥을 통해 Y118 덮개와 Y117 기준 블록을 관측하는 단면 예시, 높이 일부 생략"),g),L("Optional layout: a full glass block instead of an air hole, offset from the pillar. Heights Y133–119 are compressed; the doorway is out of this section. Test visibility and actual dragon line of sight; glass may also be destroyed. This layout is not validated in live runs.","선택적 배치: 공기 구멍 대신 필러 옆쪽의 유리 블록을 사용합니다. Y133~119 구간은 생략했으며 출입구는 이 단면 밖에 있습니다. 덮개 관측 및 드래곤의 실제 시야 차단 상태를 확인합니다. 유리도 파괴될 수 있고 실전 검증은 아직 필요합니다."));
+      return fig(L("Observe from inside the room","엄폐실 내부에서 관측"),svg(540,lower+2*q+44,L("Illustrative section of a sealed room with offset glass floor at Y134, view down to a marker cap Y118 and protected block Y117; vertical interval compressed","엄폐실 안쪽에서 옆 열의 Y134 유리 바닥을 통해 Y118 덮개와 Y117 기준 블록을 관측하는 단면 예시, 높이 일부 생략"),g),L("Optional layout: a full glass block instead of an air hole, offset from the pillar. Heights Y133–119 are compressed; the doorway is out of this section. Test visibility and actual dragon line of sight; glass may also be destroyed.","선택적 배치: 공기 구멍 대신 필러 옆쪽의 유리 블록을 사용합니다. Y133~119 구간은 생략했으며 출입구는 이 단면 밖에 있습니다. 덮개 관측 및 드래곤의 실제 시야 차단 상태를 확인합니다. 유리도 파괴될 수 있습니다."));
     }
     case "aemz-marker-trigger":{
       const q=30, x=250, base=179, at=Y=>base-(Y-115)*q;
@@ -370,7 +370,7 @@ function renderPracticeVisual(key,a,ko,esc){
       return fig(L("Height check · open-top variant","개방형 변형 · 시야 높이 기준"),
         table([L("Player feet Y","플레이어 발 Y"),L("Wall top / player eye","벽 상단 / 플레이어 눈"),L("Body Y below this keeps dragon eye below wall","드래곤 눈이 벽 상단보다 낮은 몸통 Y")],[["135","137 / 136.62","<130.2"],["130","132 / 131.62","<125.2"]])
         +cards([[L("Usual reveal target","기존 엄폐 해제 목표"),L("Body Y115; optional Y118–120 if the route remains good.","몸통 Y115 · 경로가 유효하면 Y118~120 선택."),C.green],[L("Do not wait for the bound","경계까지 기다리지 않기"),L("A broken wall, close contact, jump or high approach can invalidate cover.","벽 파괴·근접·점프·높은 접근은 엄폐를 무효화할 수 있음."),C.gold]]),
-        L("Dragon entity eye = body Y + 6.8; standing player eye = feet Y + 1.62. The bound is a sufficient height condition for intact, closed walls/floor, not a firing or reveal trigger. A ray may still be blocked above the bound. The roofless layout remains untested in live runs.","드래곤 엔티티 눈 = 몸통 Y + 6.8, 서 있는 플레이어 눈 = 발 Y + 1.62. 경계는 온전한 닫힌 벽·바닥의 높이 충분조건이지 발사 또는 엄폐 해제 신호가 아닙니다. 경계 위에서도 시야선이 차단될 수 있습니다. 개방형 변형은 실전 검증 전입니다."));
+        L("Dragon entity eye = body Y + 6.8; standing player eye = feet Y + 1.62. The bound is a sufficient height condition for intact, closed walls/floor, not a firing or reveal trigger. A ray may still be blocked above the bound.","드래곤 엔티티 눈 = 몸통 Y + 6.8, 서 있는 플레이어 눈 = 발 Y + 1.62. 경계는 온전한 닫힌 벽·바닥의 높이 충분조건이지 발사 또는 엄폐 해제 신호가 아닙니다. 경계 위에서도 시야선이 차단될 수 있습니다."));
     case "aemz-room":{
       // Example 1×1 cell enclosed by a ring of solid blocks; outward doorway in the front-side example.
       const s=42,x=74,y=62;
@@ -394,7 +394,7 @@ function renderPracticeVisual(key,a,ko,esc){
       for(const level of [137,136,135,134])g+=t(488,yAt(level)+25,"Y"+level,sm);
       g+=t(bx+2*q,yAt(134)+q+18,L("Feet Y135 → balcony","발 Y135 → 발코니"),mid+' '+bold);
       g+=r(54,328,13,13,C.iron,C.grid)+t(72,339,L("Solid cover","고체 엄폐"),sm)+r(194,328,13,13,C.gold,C.grid)+t(212,339,L("Door / plugs","문·마개"),sm)+r(341,328,13,13,C.blue,C.grid)+t(359,339,L("Open balcony floor","노출 발코니 바닥"),sm);
-      return fig(L("Hiding room layout · 1×1 interior","엄폐실 블록 배치 · 내부 1×1"),svg(540,354,L("Plan and section with floor Y134, walls and door Y135–136, roof Y137, and exposed outward balcony","평면·단면: 바닥 Y134, 벽과 문 Y135~136, 지붕 Y137 및 바깥쪽 노출 발코니"),g),L("Block-scale example, front orientation; reverse +X to −X for the back. The blue balcony is at Y134, not a ceiling. Roofed baseline; the roof can be omitted in the experimental F5 variant. All room levels shift down 5 for Y130.","프론트 기준 블록 단위 예시이며 백은 +X를 −X로 반전합니다. 파란 발코니는 Y134 바닥이며 지붕이 아닙니다. 지붕 있는 기본형입니다. 실험적 F5 변형에서는 천장만 생략합니다. Y130이라면 엄폐실의 모든 층을 5칸 낮춥니다."));
+      return fig(L("Hiding room layout · 1×1 interior","엄폐실 블록 배치 · 내부 1×1"),svg(540,354,L("Plan and section with floor Y134, walls and door Y135–136, roof Y137, and exposed outward balcony","평면·단면: 바닥 Y134, 벽과 문 Y135~136, 지붕 Y137 및 바깥쪽 노출 발코니"),g),L("Block-scale example, front orientation; reverse +X to −X for the back. The blue balcony is at Y134, not a ceiling. Roofed baseline; the roof can be omitted in the optional F5 variant. All room levels shift down 5 for Y130.","프론트 기준 블록 단위 예시이며 백은 +X를 −X로 반전합니다. 파란 발코니는 Y134 바닥이며 지붕이 아닙니다. 지붕 있는 기본형입니다. 선택적 F5 변형에서는 천장만 생략합니다. Y130이라면 엄폐실의 모든 층을 5칸 낮춥니다."));
     }
     case "aemz-door":{
       const s=44,base=125;
