@@ -242,15 +242,122 @@ function renderPracticeVisual(key,a,ko,esc){
       return fig(L("Typical opening branches","일반 오프닝 분기"),svg(540,418,L("Spawn-oriented map with arrows radiating from the fountain to two diagonal and two 1/8 nodes","스폰 기준 둥지에서 두 Diagonal 노드와 두 1/8 노드로 향하는 화살표"),g),L("Viewed from spawn toward the fountain. Green solid arrows: diagonal (7/8); gold dashed arrows: 1/8. Arrows indicate node directions from the fountain, not actual dragon flight paths. Coordinates are world X,Z; heights and player setup positions are separate.","스폰 플랫폼에서 둥지를 바라보는 방향입니다. 초록 실선은 Diagonal(7/8), 금색 점선은 1/8입니다. 화살표는 둥지에서 각 노드까지의 방향이며 실제 드래곤 비행 경로는 아닙니다. 실제 X,Z 좌표를 표시하며 높이 및 플레이어 셋업 위치는 별도로 판단합니다."));
     }
     case "zero-setup":return fig(L("Setup selector","셋업 선택 순서"),flow([[L("Tower","타워"),L("Front / back, height","프론트·백, 높이")],[L("Branch","분기"),"Diagonal · 1/8"],[L("Variant","변형"),L("Standard / side / offset","일반·사이드·오프셋")],[L("Placement","배치"),L("Standing Y + orientation","스탠딩 Y·방향")]])+'<div class="pg-diagram-links">'+sourceLink("zeroSheet",L("Open setup coordinates table","셋업 좌표 표 열기"))+'</div>',L("Hybrid beds use Z; Modern beds use X (front–back). Do not mix setups.","Hybrid는 Z축, Modern은 X축(프론트–백). 서로 다른 셋업을 혼용하지 않습니다."));
-    case "mint-node":{
-      for(let i=0;i<12;i++)g+=b(42+i*38,151,38,C.stone);
-      g+=r(111,71,50,80,C.obs,C.grid)+c(136,65,6,C.purple)+c(270,136,6,C.gold)+c(415,61,6,C.green);
-      g+=t(136,47,L("High position","높은 위치"),mid+' '+sm)+t(270,125,L("Low 1/8","낮은 1/8"),mid+' fill="'+C.gold+'"')+t(415,42,L("Higher node","높은 노드"),mid+' fill="'+C.green+'"');
-      g+=ln(136,65,270,136,C.gold,'stroke-width="1.8" stroke-dasharray="5 4"')+ln(136,65,415,61,C.green,'stroke-width="1.8" stroke-dasharray="5 4"');
-      g+=t(270,204,L("Compare 3D distances from actual player position","실제 플레이어 위치 기준 3D 거리 비교"),mid+' '+bold);
-      return fig(L("Node selection changes with player height","플레이어 높이가 노드 선택에 미치는 영향"),svg(540,222,L("Conceptual lower and higher node candidates","낮은 노드와 높은 노드의 후보 개념도"),g),L("Hypothetical geometry only; a high tower is not automatically the nearest node.","가상 기하학 예시입니다. 높은 타워가 자동으로 최근접 노드가 되는 것은 아닙니다."));
+    case "aemz-map":{
+      const cx=270,cy=180,S=2.65,pt=(x,z)=>[cx-z*S,cy+x*S];
+      g+=ln(96,cy,444,cy,C.grid)+ln(cx,18,cx,457,C.grid);
+      for(let i=0;i<10;i++){
+        const a=2*(-Math.PI+Math.PI/10*i),p=pt(Math.floor(42*Math.cos(a)),Math.floor(42*Math.sin(a)));
+        g+=c(...p,7,C.obs,C.purple);
+      }
+      g+=c(cx,cy,5,C.white)+t(cx+10,cy+4,L("Fountain","둥지"),sm);
+      for(const side of [-1,1]){
+        const p=pt(side*40,0),q=pt(side*20,0);
+        g+=r(p[0]-8,p[1]-8,16,16,C.green,C.grid,'stroke-width="2"')+c(...q,5,C.gold);
+        g+=ln(p[0]+10,p[1],360,p[1],C.green,'stroke-dasharray="3 4"')+t(369,p[1]-4,side===1?L("Front N12 · (40, 0)","프론트 N12 · (40, 0)"):L("Back N16 · (−40, 0)","백 N16 · (−40, 0)"),bold+' fill="'+C.green+'"');
+        g+=t(369,p[1]+12,L("Bait near straight tower","직선 타워 부근 유도"),sm);
+        g+=t(q[0]-10,q[1]+4,L("1/8 · not bait","1/8 · 유도 위치 아님"),'text-anchor="end" fill="'+C.gold+'" '+bold);
+      }
+      const [sx,sy]=pt(100,0);
+      g+=r(sx-7,sy-7,14,14,C.obs,C.purple)+t(sx,sy+23,L("Spawn platform · +X","스폰 플랫폼 · +X"),mid+' '+bold)+t(sx,sy+39,"(100, 0)",mid+' '+sm);
+      g+=t(cx,23,L("Back · −X","백 · −X"),mid+' '+bold)+t(cx,356,L("Front · +X","프론트 · +X"),mid+' '+bold);
+      g+=t(18,cy-12,"+Z",bold)+t(522,cy-12,"−Z",'text-anchor="end" '+bold);
+      return fig(L("Choose the straight middle-ring region","직선 중간 링 영역 선택"),svg(540,497,L("Spawn at bottom, bait near front or back straight tower rather than the inner 1/8 nodes","스폰 아래, 안쪽 1/8 노드가 아닌 프론트 또는 백 직선 타워 부근 유도"),g),L("Green: intended straight-node regions (X/Z approximate). Gold: inner 1/8 nodes. Purple: tower positions. The player's exact standing block may differ from the graph node.","초록: 목표 직선 노드 영역(X/Z 근삿값). 금색: 안쪽 1/8 노드. 보라: 타워 위치. 실제 플레이어의 스탠딩 블록은 그래프 노드와 다를 수 있습니다."));
     }
-    case "mint-los":return fig(L("Crystal break and visibility","크리스탈 브레이크와 시야 흐름"),flow([[L("Break","브레이크"),L("Holding → strafe (conditional)","조건부 홀딩 → 스트레이프")],[L("Hide","엄폐"),L("Block LOS","시야 차단")],[L("Observe","관찰"),L("Rising / turning","상승·회전")],[L("Reveal","엄폐 해제"),L("Charge / fire if conditions met","조건 충족 시 충전·발사")]]),L("No universal reveal tick; movement and setup must still line up.","고정 엄폐 해제 틱은 없습니다. 실제 궤적이 셋업과 정렬되어야 합니다."));
+    case "aemz-height":{
+      g+=r(79,38,382,54,"#203f33",C.green,'rx="7"')+t(270,58,L("Recommended bait","권장 유도 높이"),mid+' '+sm)+t(270,81,"Y135",mid+' font-size="24" '+bold+' fill="'+C.green+'"');
+      g+=ar(270,97,270,126,C.muted)+r(79,130,382,50,"#3f3326",C.gold,'rx="7"')+t(270,149,L("Minimum bait","최소 유도 높이"),mid+' '+sm)+t(270,170,"Y130",mid+' font-size="21" '+bold+' fill="'+C.gold+'"');
+      return fig(L("Bait height = player feet Y","유도 높이는 플레이어 발 Y"),svg(540,198,L("Y135 recommended, minimum Y130","권장 Y135, 최소 Y130"),g),L("These are player heights, not dragon reveal or fireball heights.","플레이어 높이이며 드래곤 엄폐 해제·화염구 발사 높이가 아닙니다."));
+    }
+    case "aemz-room":{
+      // Example 1×1 cell enclosed by a ring of solid blocks; outward doorway in the front-side example.
+      const s=42,x=74,y=62;
+      g+=t(137,22,L("Plan · Y135 / Y136","평면 · Y135 / Y136"),mid+' '+bold)+t(137,44,L("Fountain side","둥지 방향"),mid+' '+sm);
+      for(let j=0;j<3;j++)for(let i=0;i<3;i++){
+        const door=i===1&&j===2,cell=i===1&&j===1;
+        g+=cell?r(x+i*s,y+j*s,s,s,C.bg,C.green,'stroke-width="2"'):door?b(x+i*s,y+j*s,s,C.gold):b(x+i*s,y+j*s,s,C.iron);
+      }
+      g+=c(x+1.5*s,y+1.5*s,11,C.green)+r(x+s,y+3*s,s,s,C.blue,C.grid,'stroke-width="2"')+ar(x+1.5*s,y+2.55*s,x+1.5*s,y+3.68*s,C.white);
+      g+=t(137,y+4*s+18,L("Outward · +X front","바깥 방향 · 프론트 +X"),mid+' '+bold)+t(137,y+4*s+35,L("−X on back","백 −X"),mid+' '+sm);
+      g+=t(137,y+4*s+60,L("Roof over room only","엄폐실 위 지붕"),mid+' '+sm);
+      const bx=307,by=62,q=42;
+      g+=t(391,22,L("Section · block Y","단면 · 블록 Y"),mid+' '+bold);
+      // Y137 roof over the sealed interior only; Y135–136 walls/door; each support Y134.
+      const yAt=Y=>by+(137-Y)*q;
+      for(let i=0;i<4;i++)g+=b(bx+i*q,yAt(134),q,i===3?C.blue:C.stone);
+      g+=b(bx,yAt(135),q,C.iron)+b(bx,yAt(136),q,C.iron)+b(bx+q,yAt(137),q,C.iron);
+      for(const level of [135,136])g+=b(bx+2*q,yAt(level),q,C.gold);
+      g+=c(bx+1.5*q,yAt(136)+12,7,C.green)+r(bx+1.5*q-7,yAt(136)+22,14,56,C.green,C.grid,'rx="3"');
+      g+=ar(bx+1.5*q,yAt(135)+21,bx+3.5*q,yAt(135)+21,C.white,true);
+      for(const level of [137,136,135,134])g+=t(488,yAt(level)+25,"Y"+level,sm);
+      g+=t(bx+2*q,yAt(134)+q+18,L("Feet Y135 → balcony","발 Y135 → 발코니"),mid+' '+bold);
+      g+=r(54,328,13,13,C.iron,C.grid)+t(72,339,L("Solid cover","고체 엄폐"),sm)+r(194,328,13,13,C.gold,C.grid)+t(212,339,L("Door / plugs","문·마개"),sm)+r(341,328,13,13,C.blue,C.grid)+t(359,339,L("Open balcony floor","노출 발코니 바닥"),sm);
+      return fig(L("Hiding room layout · 1×1 interior","엄폐실 블록 배치 · 내부 1×1"),svg(540,354,L("Plan and section with floor Y134, walls and door Y135–136, roof Y137, and exposed outward balcony","평면·단면: 바닥 Y134, 벽과 문 Y135~136, 지붕 Y137 및 바깥쪽 노출 발코니"),g),L("Block-scale example, front orientation; reverse +X to −X for the back. The blue balcony is at Y134, not a ceiling. Roof and walls block line of sight; all levels shift down 5 for Y130.","프론트 기준 블록 단위 예시이며 백은 +X를 −X로 반전합니다. 파란 발코니는 Y134 바닥이며 지붕이 아닙니다. 지붕·벽으로 시야를 막습니다. Y130이라면 모든 층을 5칸 낮춥니다."));
+    }
+    case "aemz-door":{
+      const s=44,base=125;
+      for(let i=0;i<3;i++){
+        const x=92+i*178;
+        g+=b(x,base,s,C.stone)+b(x-s,base,s,C.stone)+b(x+s,base,s,C.blue);
+        for(let j=1;j<=2;j++)g+=b(x-s,base-j*s,s,C.iron);
+        if(i===0)g+=b(x,base-2*s,s,C.gold);
+        if(i<=1)g+=r(x+1,base-s+1,s-2,s-2,C.bg,C.gold,'stroke-dasharray="4 4"');
+        if(i===1)g+=r(x+1,base-2*s+1,s-2,s-2,C.bg,C.gold,'stroke-dasharray="4 4"');
+        if(i===2)g+=ar(x-8,base-24,x+s+25,base-24,C.green);
+        g+=t(x+22,22,[L("1 · Lower off","1 · 하단 제거"),L("2 · Upper off","2 · 상단 제거"),L("3 · Walk out","3 · 직진")][i],mid+' '+bold);
+      }
+      return fig(L("Doorway reveal · no wooden door","문이 없을 때 엄폐 해제"),svg(540,182,L("Break lower plug, break upper plug, then walk to the balcony","하단 마개, 상단 마개 순서로 제거하고 발코니로 직진"),g),L("A wooden door is faster: open once, walk out. Two plugs require both blocks removed. Use fast-breakable blocks.","나무 문은 한 번 열고 나가면 됩니다. 마개 방식은 두 블록 모두 제거하며 빨리 캘 수 있는 블록을 사용합니다."));
+    }
+    case "aemz-shot":{
+      const q=30,x=105,y=99;
+      g+=b(x,y-q,q,C.iron)+b(x,y-2*q,q,C.iron)+b(x+q,y-3*q,q,C.iron);
+      for(let i=0;i<4;i++)g+=b(x+i*q,y,q,i===3?C.blue:C.stone);
+      g+=r(x+q*2,y-2*q,q,2*q,C.bg,C.muted,'stroke-dasharray="3 3"');
+      const px=x+3.67*q;g+=c(px,y-46,7,C.green)+r(px-7,y-38,14,38,C.green,C.grid,'rx="3"');
+      g+=ar(px-6,y-14,x+1.5*q,y-14,C.green,true);
+      g+=t(35,31,L("Retreat + close","복귀 후 닫기"),bold+' fill="'+C.green+'"')+ar(122,34,145,66,C.green,true);
+      g+=r(420,184,40,70,C.obs,C.purple,'rx="2"')+'<path d="M440 152 L453 168 L440 184 L427 168 Z" fill="'+C.purple+'" stroke="'+C.white+'"/>';
+      g+=ar(px+8,y-44,427,165,C.gold,true)+t(309,80,L("Shoot downward","사선 아래 사격"),mid+' fill="'+C.gold+'" '+bold);
+      g+=t(440,143,L("Exposed crystal","노출 크리스탈"),mid+' '+bold)+t(224,141,L("Balcony edge","발코니 가장자리"),mid+' '+sm);
+      g+=r(148,129,30,125,C.stone,C.grid)+t(164,269,L("Bait pillar","유도 필러"),mid+' '+sm);
+      return fig(L("Shoot from the exposed edge","노출 발코니 가장자리에서 사격"),svg(540,284,L("Player shoots diagonally downward toward exposed crystal then immediately retreats behind a closed door","플레이어가 노출 크리스탈로 사선 아래 사격 후 즉시 엄폐실로 복귀"),g),L("Schematic: the actual crystal and angles vary. Avoid the crystal directly under your own pillar; retreat/close before impact whenever possible.","개념도이며 실제 크리스탈과 각도는 달라집니다. 자신의 필러 바로 아래 크리스탈은 피하고 가능하면 명중 전에 복귀·봉쇄합니다."));
+    }
+    case "aemz-timing":{
+      const gy=Y=>231-(Y-95)*4.2;
+      const path='M 105 '+gy(97)+' C 166 '+gy(100)+' 190 '+gy(109)+' 239 '+gy(115)+' S 309 '+gy(123)+' 376 '+gy(124)+' L 456 '+gy(114);
+      g+=r(78,gy(135)-8,400,16,"#203f33",C.green,'stroke-opacity=".42"')+t(274,gy(135)-13,L("Player bait Y135","플레이어 유도 Y135"),mid+' '+bold+' fill="'+C.green+'"');
+      g+=r(78,gy(120),400,gy(118)-gy(120),"#3e3427",C.gold,'stroke-opacity=".6"')+ln(78,gy(115),478,gy(115),C.blue,'stroke-dasharray="5 4"');
+      for(const Y of [135,120,115,100])g+=t(65,gy(Y)+4,"Y"+Y,'text-anchor="end" '+sm);
+      g+='<path d="'+path+'" fill="none" stroke="'+C.purple+'" stroke-width="3"/>';
+      g+=c(239,gy(115),6,C.blue)+t(239,gy(115)+20,L("Reveal","엄폐 해제"),mid+' '+bold+' fill="'+C.blue+'"');
+      g+=c(323,gy(123),6,C.gold)+t(323,gy(123)-14,L("Fireball","화염구"),mid+' '+bold+' fill="'+C.gold+'"');
+      g+=ar(323,gy(123)+5,376,gy(124)+24,C.green)+t(418,gy(115)+33,L("Read → pearl","판별 → 진주"),mid+' '+bold+' fill="'+C.green+'"');
+      g+=t(115,gy(97)+14,L("Hidden ascent","엄폐 중 상승"),mid+' '+sm)+t(83,gy(120)-5,L("Optional later","선택적 지연"),sm);
+      return fig(L("Reveal timing · dragon body Y","엄폐 해제 타이밍 · 드래곤 몸통 Y"),svg(540,257,L("Conceptual rising dragon body height; reveal near Y115, optionally Y118–120, then wait for the fireball","드래곤 몸통 상승 개념도: Y115 또는 Y118~120 엄폐 해제, 화염구까지 대기"),g),L("Conceptual height trace, not tick data. Y115 is the default reveal; Y118–120 is optional. The example shot point is illustrative; actual shot Y is separate. Prefer straight-node region over waiting for an exact apex.","실측 틱 데이터가 아닌 높이 개념도입니다. 기본 공개 Y115, 선택 Y118~120. 화염구 위치는 예시이며 실제 발사 Y는 별도입니다. 정확한 정점보다 직선 노드 영역을 우선합니다."));
+    }
+    case "aemz-margin":
+      return fig(L("Estimated fireball height margin · +37","화염구 발사 높이 여유 추정 · +37"),table([L("Diagonal node Y","Diagonal 노드 Y"),L("Suggested minimum fireball body Y","권장 최소 발사 몸통 Y")],[["75","112"],["78","115"],["80","117"],["85","122"],["90","127"]]),L("Heuristic: shot Y ≳ node Y + 37, roughly 5 seconds of vertical separation in the model, not a hard rule. Do not confuse node Y with tower height or shot Y with reveal Y.","발사 Y ≳ 노드 Y + 37은 모델에서 약 5초 수직 여유를 추정하는 휴리스틱이지 절대 조건이 아닙니다. 노드 Y와 타워 높이, 발사 Y와 엄폐 해제 Y를 구분합니다."));
+    case "aemz-branch":{
+      const cx=270,cy=180,S=2.45,pt=(x,z)=>[cx-z*S,cy+x*S];
+      const arrow=(p,q,col,dashed)=>{const a=Math.atan2(q[1]-p[1],q[0]-p[0]);return ar(p[0]+8*Math.cos(a),p[1]+8*Math.sin(a),q[0]-9*Math.cos(a),q[1]-9*Math.sin(a),col,dashed);};
+      g+=ln(120,cy,420,cy,C.grid)+ln(cx,34,cx,451,C.grid)+c(cx,cy,4,C.white)+t(cx+11,cy+4,L("Fountain","둥지"),sm);
+      for(const front of [false,true]){
+        const start=pt(front?40:-40,0),normal=pt(front?28:-29,front?-29:28),mirror=[2*cx-normal[0],normal[1]];
+        g+=arrow(start,normal,C.green,false)+arrow(start,mirror,C.blue,true);
+        g+=c(...start,8,C.gold)+c(...normal,7,C.green)+c(...mirror,7,C.blue);
+        const normDir=normal[0]>cx?1:-1,mirDir=mirror[0]>cx?1:-1;
+        g+=t(start[0],start[1]+(front?31:-19),front?"N12 · "+L("Front shot","프론트 발사"):"N16 · "+L("Back shot","백 발사"),mid+' '+bold+' fill="'+C.gold+'"');
+        g+=t(normal[0]+normDir*9,normal[1]-4,"Normal", 'text-anchor="'+(normDir===1?"start":"end")+'" '+bold+' fill="'+C.green+'"');
+        g+=t(normal[0]+normDir*9,normal[1]+12,front?"N19 (28, −29)":"N15 (−29, 28)",'text-anchor="'+(normDir===1?"start":"end")+'" '+sm);
+        g+=t(mirror[0]+mirDir*9,mirror[1]-4,"Mirrored",'text-anchor="'+(mirDir===1?"start":"end")+'" '+bold+' fill="'+C.blue+'"');
+        g+=t(mirror[0]+mirDir*9,mirror[1]+12,L("Opposite diagonal","반대 Diagonal"),'text-anchor="'+(mirDir===1?"start":"end")+'" '+sm);
+      }
+      const [sx,sy]=pt(100,0);
+      g+=r(sx-7,sy-7,14,14,C.obs,C.purple)+t(sx,sy+24,L("Spawn platform · +X","스폰 플랫폼 · +X"),mid+' '+bold);
+      g+=t(270,20,L("Back · −X","백 · −X"),mid+' '+bold)+t(270,371,L("Front · +X","프론트 · +X"),mid+' '+bold);
+      return fig(L("Read the actual post-fireball diagonal","발사 이후 실제 Diagonal 분기 판별"),svg(540,477,L("Map with two possible diagonal directions from each straight region; choose sustained actual dragon direction, spawn at bottom","직선 영역 양쪽의 가능한 Diagonal 방향과 실제 이동 방향에 따른 선택, 스폰 아래"),g),L("Normal nodes use the project's example coordinates; Mirrored markers show schematic opposite directions, not measured node IDs/flight curves. Follow the sustained direction after the shot; pearl immediately once clear.","Normal은 연구에서 제시한 좌표이며 Mirrored는 반대 방향을 보여 주는 개념도(실측 노드 ID·비행 궤적 아님)입니다. 발사 후 실제 지속 이동 방향을 읽고 명확해지는 즉시 진주를 던집니다."));
+    }
+    case "aemz-decision":
+      return fig(L("After the fireball · decision table","화염구 후 판단표"),table([L("Observation","관찰"),L("Action","행동")],[[L("Normal diagonal, reachable","Normal Diagonal · 도달 가능"),L("Pearl now → matching zero","즉시 진주 → 해당 제로")],[L("Mirrored diagonal, reachable","Mirrored Diagonal · 도달 가능"),L("Pearl now → mirrored zero","즉시 진주 → 대칭 제로")],[L("Lower selected diagonal","선택된 Diagonal이 더 낮음"),L("Follow it if still viable","시도 가능하면 그대로 따라감")],[L("Other route, late, unsafe","다른 경로·시간 부족·위험"),L("Abort → planned finish","포기 → 계획한 마무리")]]));
     case "pearl-ceiling":{
       const s=34,x=57,y=22;
       for(let i=0;i<11;i++){g+=b(x+i*s,y,s,C.stone);if(i<3||i>8)g+=b(x+i*s,y+s,s,C.stone);g+=b(x+i*s,y+4*s,s,C.obs)}
@@ -279,5 +386,3 @@ function renderPracticeVisual(key,a,ko,esc){
     default:return "";
   }
 }
-
-

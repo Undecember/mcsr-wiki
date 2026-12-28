@@ -107,4 +107,5 @@ Minecraft Java Edition 1.16.1 MCSR Wiki의 한국어 문서에서 사용하는 �
 | Fallback | 폴백 |
 | Controlled World | 연습 월드 |
 | Inventory Budgeting | 아이템 요구량 계산 |
-
+| Mint Zero | 민트제로 |
+| Adaptive Elevated Mint Zero (AEMZ) | Adaptive Elevated Mint Zero (AEMZ) |

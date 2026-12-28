@@ -20,11 +20,11 @@ const halfBowArticle = A("half-bow","end","intermediate","Half-bow","하프보�
   "Destroy accessible crystals, shorten the wait for a perch, and transition to the planned finish.",
   "접근하기 쉬운 크리스탈을 파괴해 착지 대기 시간을 줄이고 원사이클 또는 원샷으로 이어갑니다.",[
   ["When to attempt","시도 조건",[
-    "Half-bow is a selective crystal clear during the wait for a natural perch. It is not a mandatory stage, nor does the name mean exactly five crystals. After a skipped or failed zero-cycle / Mint zero, it is useful when you have a bow, enough arrows, and no imminent perch.",
+    "Half-bow is a selective crystal clear during the wait for a natural perch. It is not a mandatory stage, nor does the name mean exactly five crystals. After a skipped or failed zero-cycle / Mint Zero, it is useful when you have a bow, enough arrows, and no imminent perch.",
     "A practical objective is about 7–8 destroyed crystals if they are easy to hit. Stop earlier if several shots miss, you are losing health, the dragon starts landing, or your finish would be delayed. If planning a one-shot, reserve at least one usable arrow (preferably extras); keep explosives for the one-cycle if that is your finish.",
     "Skip half-bow on a good immediate perch, when a viable early kill is still available, or when building a shooting position and clearing crystals is slower than simply waiting. It trades active execution time for better odds at later landing decisions; it is not guaranteed to save time."
   ],[
-    "하프보우는 자연 착지를 기다리는 동안 크리스탈 일부를 선택적으로 파괴하는 전략입니다. 반드시 수행하는 단계도 아니며, 정확히 5개를 부숴야 하는 것도 아닙니다. 제로사이클·민트 제로를 포기했거나 실패한 뒤 활과 화살이 충분하고 곧 착지할 상황이 아닐 때 유용합니다.",
+    "하프보우는 자연 착지를 기다리는 동안 크리스탈 일부를 선택적으로 파괴하는 전략입니다. 반드시 수행하는 단계도 아니며, 정확히 5개를 부숴야 하는 것도 아닙니다. 제로사이클·민트제로를 포기했거나 실패한 뒤 활과 화살이 충분하고 곧 착지할 상황이 아닐 때 유용합니다.",
     "맞히기 쉬운 크리스탈 위주로 약 7~8개를 파괴하는 것이 실전 목표입니다. 여러 발을 놓치거나 체력이 떨어지거나 드래곤이 착지를 시작하면 목표 개수에 집착하지 말고 중단합니다. 원샷 예정이라면 최소 화살 1개(가급적 여분)를 남기고, 원사이클 예정이라면 마무리용 폭발물을 보존합니다.",
     "빠른 착지가 이미 나왔거나 초기 처치 기회가 남아 있거나, 사격 지점 구축과 크리스탈 파괴에 드는 시간이 기다리는 것보다 길 것 같다면 생략합니다. 사격에 시간을 투자해 이후 착지 확률을 높이는 전략이지, 무조건 시간을 절약하는 전략은 아닙니다."
   ]],
@@ -73,12 +73,12 @@ const oneShotArticle = A("one-shot","end","advanced","Damageless one-shot","대�
   "최신 점프샷 셋업으로 플레이어가 대미지를 받거나 폭발물을 사용하지 않고 고속 화살로 드래곤을 처치합니다.",[
   ["When to choose one-shot","시도 조건과 장비",[
     "A damageless one-shot (oneshot) uses the dragon's wing push to give an arrow extreme speed while the dragon transitions out of its sitting phase. It is still a multi-step fight: melee priming, alignment, then the finishing arrow; damageless refers to the player, not to a lack of prior dragon damage.",
-    "Choose it before entering the End if explosives are insufficient for your practiced one-cycle, or after a failed zero-cycle / Mint zero leaves too few explosives. It is also a useful option at low health, if you can reach the fountain and perform the setup without taking contact, breath or fall damage. If you have a secure early kill or a well-practiced one-cycle with sufficient explosives and health, that may be faster.",
+    "Choose it before entering the End if explosives are insufficient for your practiced one-cycle, or after a failed zero-cycle / Mint Zero leaves too few explosives. It is also a useful option at low health, if you can reach the fountain and perform the setup without taking contact, breath or fall damage. If you have a secure early kill or a well-practiced one-cycle with sufficient explosives and health, that may be faster.",
     "Minimum for the general jumpshot: a normal bow, at least one shootable arrow, a melee weapon, and blocks to climb onto the fountain. Extra arrows let you repeat a missed final shot; reserve them when half-bowing. A water bucket or boat is valuable recovery equipment. Do not substitute a crossbow for the bow in the shot sequence.",
     "Version scope: Java 1.16.1. The modern tutorial timings are principally shown in MCSR Ranked with OneShotLagFix enabled. Vanilla RSG can behave differently without that fix; test in the same environment as your real run and follow the applicable rules. This article focuses on current no-player-damage jumpshots only."
   ],[
     "대미지리스 원샷(oneshot)은 드래곤 날개의 넉백으로 화살에 극단적으로 높은 속도를 부여하고, 드래곤이 착지 페이즈에서 벗어나는 순간 처치하는 전략입니다. 실제 과정은 근접 타격으로 대미지를 누적하는 단계, 위치 정렬, 마무리 화살 순서이며, 대미지리스는 플레이어가 대미지를 받지 않는다는 의미이지 드래곤에게 사전 대미지를 주지 않는다는 뜻이 아닙니다.",
-    "엔드 입장 전 연습한 원사이클에 필요한 폭발물이 부족하거나, 제로사이클·민트 제로 실패로 폭발물이 부족해졌을 때 선택합니다. 체력이 낮아도 접촉·브레스·낙하 대미지 없이 둥지에 도달하고 셋업할 수 있다면 유용합니다. 초기 처치 조건이 좋거나 폭발물과 체력이 충분하고 원사이클에 익숙하다면 그쪽이 더 빠를 수 있습니다.",
+    "엔드 입장 전 연습한 원사이클에 필요한 폭발물이 부족하거나, 제로사이클·민트제로 실패로 폭발물이 부족해졌을 때 선택합니다. 체력이 낮아도 접촉·브레스·낙하 대미지 없이 둥지에 도달하고 셋업할 수 있다면 유용합니다. 초기 처치 조건이 좋거나 폭발물과 체력이 충분하고 원사이클에 익숙하다면 그쪽이 더 빠를 수 있습니다.",
     "일반 점프샷의 최소 장비는 일반 활, 발사 가능한 화살 1개 이상, 근접 무기, 둥지 위로 올라가기 위한 블록입니다. 마무리 실패에 대비해 여분의 화살을 준비하고 하프보우 중 남겨 둡니다. 물 양동이나 보트는 리커버리에 유용합니다. 발사 단계에서 활을 쇠뇌로 대체하지 않습니다.",
     "적용 버전은 Java 1.16.1입니다. 최신 튜토리얼의 입력 타이밍은 주로 OneShotLagFix를 켠 MCSR Ranked 환경에서 재현됩니다. 랭크드와 다른 바닐라 RSG에서는 동작 타이밍이 달라질 수 있으므로 실제 런과 동일한 환경에서 연습하고 해당 카테고리의 규칙을 준수합니다. 이 문서는 최신 대미지리스 점프샷 방식만 다룹니다."
   ]],
