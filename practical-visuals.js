@@ -269,6 +269,75 @@ function renderPracticeVisual(key,a,ko,esc){
       g+=ar(270,97,270,126,C.muted)+r(79,130,382,50,"#3f3326",C.gold,'rx="7"')+t(270,149,L("Minimum bait","최소 유도 높이"),mid+' '+sm)+t(270,170,"Y130",mid+' font-size="21" '+bold+' fill="'+C.gold+'"');
       return fig(L("Bait height = player feet Y","유도 높이는 플레이어 발 Y"),svg(540,198,L("Y135 recommended, minimum Y130","권장 Y135, 최소 Y130"),g),L("These are player heights, not dragon reveal or fireball heights.","플레이어 높이이며 드래곤 엄폐 해제·화염구 발사 높이가 아닙니다."));
     }
+    case "aemz-marker-blocks":{
+      const q=44, top=48, at=Y=>top+(121-Y)*q, cap="#9a524b", pillar="#6f4540";
+      const panel=(x,after)=>{
+        let h=t(x+q,22,after?L("After contact","교차 후"):L("Before ascent","상승 전"),mid+' '+bold);
+        for(let Y=115;Y<=121;Y++)h+=b(x,at(Y),q,pillar)+r(x+q,at(Y),q,q,"none",C.grid,'stroke-dasharray="3 5"');
+        h+=b(x+q,at(117),q,C.obs)+r(x+q+2,at(117)+2,q-4,q-4,"none",C.purple);
+        if(!after)h+=b(x+q,at(118),q,cap)+r(x+q+2,at(118)+2,q-4,q-4,"none",C.gold);
+        else h+=r(x+q+2,at(118)+2,q-4,q-4,"none",C.green,'stroke-width="2" stroke-dasharray="5 4"')+t(x+1.5*q,at(118)+27,L("Air","공기"),mid+' '+sm);
+        h+=ln(x+q/2,at(121)-7,x+q/2,at(121)-16,C.muted)+ar(x+1.5*q,at(121)+4,x+1.5*q,at(119)+q-5,C.blue,true);
+        h+=t(x+q/2,at(115)+q+18,L("Pillar","필러"),mid+' '+sm)+t(x+1.5*q,at(115)+q+18,L("Offset","옆 1칸"),mid+' '+sm);
+        return h;
+      };
+      g+=panel(112,false)+panel(335,true);
+      for(let Y=115;Y<=121;Y++)g+=t(96,at(Y)+27,"Y"+Y,'text-anchor="end" '+sm);
+      g+=ar(231,at(118)+22,307,at(118)+22,C.green)+t(270,at(118)+9,L("Break","파괴"),mid+' '+sm);
+      g+=r(78,390,13,13,cap,C.gold)+t(97,401,L("Y118 · Netherrack cap","Y118 · 네더랙 덮개"),sm);
+      g+=r(283,390,13,13,C.obs,C.purple)+t(302,401,L("Y117 · Obsidian / end stone","Y117 · 흑요석 / 엔드 돌"),sm);
+      g+=r(78,414,13,13,pillar,C.grid)+t(97,425,L("Destructible column","파괴 가능 필러"),sm)+ln(283,421,301,421,C.blue,'stroke-dasharray="5 4"')+t(307,425,L("View from above","위쪽 관측 시선"),sm);
+      return fig(L("Build the optional Y117/Y118 marker","선택적 Y117/Y118 표시기 배치"),svg(540,443,L("Block-scale side view: place a protected marker one horizontal block from the pillar at Y117 and a destructible cap above at Y118; after contact the cap is gone","블록 단위 측면도: 필러 옆 한 칸 Y117에 파괴 저항 기준 블록, Y118에 파괴 가능한 덮개, 교차 후 덮개가 사라짐"),g),L("Marker block Y values are absolute, not relative to the bait room. The offset column above Y118 stays clear; either obsidian or end stone can be used at Y117. Diagram isolates this local pair; ordinary pillar blocks may also be destroyed.","표시기 블록 Y는 엄폐실 상대 높이가 아닌 절대 높이입니다. Y118 위의 옆 열은 비워 두며 Y117은 흑요석 또는 엔드 돌을 사용합니다. 표시기의 두 블록만 강조한 그림이며 일반 필러 블록도 파괴될 수 있습니다."));
+    }
+    case "aemz-marker-view":{
+      const q=40,x=160,top=42,pillar="#6f4540",cap="#9a524b";
+      const boundary=top+4*q;
+      g+=t(270,22,L("Side view · example glass floor","단면 예시 · 유리 바닥"),mid+' '+bold);
+      for(let Y=134;Y<=137;Y++){
+        const y=top+(137-Y)*q;
+        g+=t(148,y+25,"Y"+Y,'text-anchor="end" '+sm);
+        if(Y===137){g+=b(x+q,y,q,C.iron);continue;}
+        if(Y===134){g+=b(x,y,q,pillar)+r(x+q,y,q,q,"#1a3340",C.blue,'stroke-width="2"')+ln(x+q+4,y+5,x+2*q-5,y+q-5,C.blue,'stroke-opacity=".5"');continue;}
+        g+=b(x,y,q,C.iron)+b(x+2*q,y,q,C.iron);
+      }
+      const eyeX=x+1.5*q,eyeY=top+q+16;
+      g+=c(eyeX,eyeY,8,C.green)+r(eyeX-7,eyeY+8,14,55,C.green,C.grid,'rx="3"');
+      g+=c(eyeX+4,eyeY+2,2,C.white);
+      g+=ln(eyeX,eyeY+4,eyeX,boundary+14,C.blue,'stroke-width="2" stroke-dasharray="5 4"');
+      // Middle interval compressed to avoid implying a one-block distance; dashed view resumes below it.
+      g+=r(x,boundary,q,17,pillar,C.grid)+ln(x-9,boundary+8,x+2*q+9,boundary+8,C.muted,'stroke-dasharray="4 5"')+t(x+2*q+56,boundary+13,L("Y133–119 omitted","Y133~119 생략"),sm);
+      const lower=boundary+35;
+      g+=b(x,lower,q,pillar)+b(x,lower+q,q,pillar)+b(x+q,lower,q,cap)+b(x+q,lower+q,q,C.obs);
+      g+=r(x+q+2,lower+q+2,q-4,q-4,"none",C.purple);
+      g+=ar(eyeX,boundary+23,eyeX,lower+3,C.blue,true);
+      g+=t(148,lower+25,"Y118",'text-anchor="end" '+sm)+t(148,lower+q+25,"Y117",'text-anchor="end" '+sm);
+      g+=ln(x+2*q,top+3*q+19,335,top+3*q+19,C.blue)+t(343,top+3*q+23,L("Closed glass floor","닫힌 유리 바닥"),bold+' fill="'+C.blue+'"');
+      g+=ln(x+2*q,lower+20,334,lower+20,C.gold)+t(342,lower+24,L("Watch the cap","덮개 관측"),bold+' fill="'+C.gold+'"');
+      g+=ln(x+2*q,lower+q+20,334,lower+q+20,C.purple)+t(342,lower+q+24,L("Protected marker","파괴 저항 기준 블록"),sm);
+      g+=t(270,lower+2*q+27,L("Keep door and other cover closed","문과 나머지 엄폐는 닫힌 상태"),mid+' '+bold);
+      return fig(L("Observe from inside the room","엄폐실 내부에서 관측"),svg(540,lower+2*q+44,L("Illustrative section of a sealed room with offset glass floor at Y134, view down to a marker cap Y118 and protected block Y117; vertical interval compressed","엄폐실 안쪽에서 옆 열의 Y134 유리 바닥을 통해 Y118 덮개와 Y117 기준 블록을 관측하는 단면 예시, 높이 일부 생략"),g),L("Optional layout: a full glass block instead of an air hole, offset from the pillar. Heights Y133–119 are compressed; the doorway is out of this section. Test visibility and actual dragon line of sight; glass may also be destroyed. This layout is not validated in live runs.","선택적 배치: 공기 구멍 대신 필러 옆쪽의 유리 블록을 사용합니다. Y133~119 구간은 생략했으며 출입구는 이 단면 밖에 있습니다. 덮개 관측 및 드래곤의 실제 시야 차단 상태를 확인합니다. 유리도 파괴될 수 있고 실전 검증은 아직 필요합니다."));
+    }
+    case "aemz-marker-trigger":{
+      const q=30, x=250, base=179, at=Y=>base-(Y-115)*q;
+      const by=at(118.08);
+      g+=t(270,24,L("Body intersection · rising","몸통 교차 · 상승 중"),mid+' '+bold);
+      for(let Y=115;Y<=120;Y++){g+=ln(67,at(Y),478,at(Y),C.grid,'stroke-dasharray="3 5"')+t(57,at(Y)+4,"Y"+Y,'text-anchor="end" '+sm);}
+      // Body volume starts at body Y≈115 and extends three blocks above. Positive intersection is needed.
+      g+=r(100,by,250,q*3,"#512f62",C.purple,'fill-opacity=".6" stroke-width="2" stroke-dasharray="5 4"');
+      g+=t(122,at(117)+12,L("Body AABB","몸통 충돌 상자"),bold+' fill="'+C.purple+'"');
+      g+=ar(186,at(116)+6,186,at(119)+10,C.purple);
+      g+=b(x,at(119),q,"#9a524b")+r(x+1,at(119)+1,q-2,q-2,"none",C.gold,'stroke-width="2"');
+      g+=b(x,at(118),q,C.obs)+r(x+2,at(118)+2,q-4,q-4,"none",C.purple);
+      g+=ln(x+q,at(119)+q/2,384,at(119)+q/2,C.gold)+t(391,at(119)+q/2+4,L("Y118 cap","Y118 덮개"),bold+' fill="'+C.gold+'"');
+      g+=ln(x+q,at(118)+q/2,384,at(118)+q/2,C.purple)+t(391,at(118)+q/2+4,L("Y117 marker","Y117 기준 블록"),sm);
+      g+=t(110,base+19,L("Body Y ≈ 115","몸통 Y ≈ 115"),bold+' fill="'+C.blue+'"');
+      const yl=227;g+=ln(80,yl,460,yl,C.muted)+t(80,yl+19,"115",mid+' '+sm)+t(460,yl+19,"119",mid+' '+sm);
+      const px=Y=>80+(Y-115)*95;
+      g+=ln(px(115.02),yl,px(118.34),yl,C.green,'stroke-width="7"')+c(px(115.02),yl,4,C.green)+c(px(118.34),yl,4,C.green)+c(px(116.33),yl,6,C.gold);
+      g+=t(px(115.02),yl-10,"115.02",mid+' '+sm)+t(px(118.34),yl-10,"118.34",mid+' '+sm)+t(px(116.33),yl-13,"116.33",mid+' '+bold+' fill="'+C.gold+'"');
+      g+=t(270,267,L("120/120 sampled activations · median 116.33","표본 120/120 신호 · 중앙값 116.33"),mid+' '+sm);
+      return fig(L("Read the cap as a cue, not a timer","덮개는 타이머가 아닌 보조 신호"),svg(540,282,L("A three-block-tall dragon body can start intersecting the cap just above body Y115. Previous simulation sampled trigger body Y115.02 to 118.34 with median 116.33.","높이 3블록 몸통이 Y115를 조금 넘으면 덮개와 교차할 수 있음. 기존 시뮬레이션에서 신호 몸통 Y115.02~118.34, 중앙값 116.33."),g)+cards([[L("Cap gone + ascending","덮개 사라짐 + 상승 중"),L("Reveal if the straight-node approach still works.","직선 노드 접근이 유효하면 엄폐 해제."),C.green],[L("Cap gone too early / never breaks","이른 파괴 / 미파괴"),L("Use normal body-height and route judgment; never wait blindly.","몸통 높이·경로 직접 판단. 무조건 기다리지 않기."),C.gold]]),L("Conceptual intersection, not exact dragon shape. The body box must actually reach the cap; the head/neck can trigger separately. Numbers are from the project's Y135-bait simulation, not in-game success data.","교차 개념도이며 실제 드래곤 모양이 아닙니다. 몸통 상자가 실제 덮개에 닿아야 하며 머리·목도 따로 파괴할 수 있습니다. 수치는 프로젝트 Y135 유도 시뮬레이션 결과이며 인게임 성공 데이터가 아닙니다."));
+    }
     case "aemz-room":{
       // Example 1×1 cell enclosed by a ring of solid blocks; outward doorway in the front-side example.
       const s=42,x=74,y=62;
