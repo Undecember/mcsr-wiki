@@ -338,6 +338,39 @@ function renderPracticeVisual(key,a,ko,esc){
       g+=t(270,267,L("120/120 sampled activations · median 116.33","표본 120/120 신호 · 중앙값 116.33"),mid+' '+sm);
       return fig(L("Read the cap as a cue, not a timer","덮개는 타이머가 아닌 보조 신호"),svg(540,282,L("A three-block-tall dragon body can start intersecting the cap just above body Y115. Previous simulation sampled trigger body Y115.02 to 118.34 with median 116.33.","높이 3블록 몸통이 Y115를 조금 넘으면 덮개와 교차할 수 있음. 기존 시뮬레이션에서 신호 몸통 Y115.02~118.34, 중앙값 116.33."),g)+cards([[L("Cap gone + ascending","덮개 사라짐 + 상승 중"),L("Reveal if the straight-node approach still works.","직선 노드 접근이 유효하면 엄폐 해제."),C.green],[L("Cap gone too early / never breaks","이른 파괴 / 미파괴"),L("Use normal body-height and route judgment; never wait blindly.","몸통 높이·경로 직접 판단. 무조건 기다리지 않기."),C.gold]]),L("Conceptual intersection, not exact dragon shape. The body box must actually reach the cap; the head/neck can trigger separately. Numbers are from the project's Y135-bait simulation, not in-game success data.","교차 개념도이며 실제 드래곤 모양이 아닙니다. 몸통 상자가 실제 덮개에 닿아야 하며 머리·목도 따로 파괴할 수 있습니다. 수치는 프로젝트 Y135 유도 시뮬레이션 결과이며 인게임 성공 데이터가 아닙니다."));
     }
+    case "aemz-f5-room":{
+      const q=38,x=213,top=182, floor=top+2*q, eyeX=x+1.5*q,eyeY=floor-1.62*q;
+      const camX=eyeX+4*q*Math.cos(70*Math.PI/180),camY=eyeY-4*q*Math.sin(70*Math.PI/180);
+      const dragonX=58,dragonY=302;
+      const yAtWall=dragonY+(eyeY-dragonY)*(x-dragonX)/(eyeX-dragonX);
+      g+=t(270,21,L("Remove roof only · keep both wall levels","천장만 제거 · 두 층 벽 그대로"),mid+' '+bold);
+      // Two physical wall columns surround the 1×1 interior; other walls/door are out of this section.
+      for(let i=0;i<3;i++)g+=b(x+i*q,floor,q,C.stone);
+      for(let j=0;j<2;j++){g+=b(x,top+j*q,q,C.iron)+b(x+2*q,top+j*q,q,C.iron);}
+      g+=r(x+q,top-q,q,q,"none",C.muted,'stroke-dasharray="5 4"');
+      g+=ln(x+q+7,top-q+7,x+2*q-7,top-7,C.red,'stroke-width="2"')+ln(x+2*q-7,top-q+7,x+q+7,top-7,C.red,'stroke-width="2"');
+      g+=t(x+q/2,top+17,"Y136",mid+' font-size="10" fill="#152321" '+bold)+t(x+q/2,top+q+25,"Y135",mid+' font-size="10" fill="#152321" '+bold)+t(x+q/2,floor+23,"Y134",mid+' font-size="10" fill="#152321" '+bold);
+      g+=c(eyeX,eyeY,7,C.green)+r(eyeX-7,eyeY+8,14,floor-eyeY-8,C.green,C.grid,'rx="3"')+c(eyeX,eyeY,3,C.white);
+      g+=ln(eyeX+6,eyeY,361,eyeY,C.green,'stroke-dasharray="4 4"')+t(367,eyeY-5,L("Real eye","실제 눈"),bold+' fill="'+C.green+'"')+t(367,eyeY+10,"Y136.62",sm);
+      // Camera position is illustrative rear third-person, drawn from the 4-block, +70° ideal offset.
+      g+=ln(eyeX,eyeY,camX,camY,C.blue,'stroke-width="1.8" stroke-dasharray="5 4"');
+      g+=r(camX-10,camY-7,20,14,C.blue,C.white,'rx="3"')+'<path d="M '+(camX-10)+' '+(camY-4)+' l -6 -4 v 16 l 6 -4 Z" fill="'+C.blue+'"/>';
+      g+=t(camX+19,camY-2,L("F5 camera","F5 카메라"),bold+' fill="'+C.blue+'"')+t(camX+19,camY+14,L("Up to 4 blocks","최대 4블록"),sm);
+      g+=ar(camX-14,camY+8,dragonX+9,dragonY-8,C.blue,true);
+      // Separate unobstructed camera view and blocked eye-to-eye sight; lower height interval compressed.
+      g+=ln(dragonX,dragonY,x,yAtWall,C.red,'stroke-width="2.5"')+ln(x,yAtWall,eyeX,eyeY,C.red,'stroke-width="1.4" stroke-dasharray="3 5" stroke-opacity=".5"');
+      g+=c(x,yAtWall,6,C.red,C.bg,'stroke-width="1"')+ln(x-3,yAtWall-3,x+3,yAtWall+3,C.bg,'stroke-width="1.8"')+ln(x-3,yAtWall+3,x+3,yAtWall-3,C.bg,'stroke-width="1.8"');
+      g+=c(dragonX,dragonY,7,C.purple,C.white)+t(dragonX,dragonY+20,L("Dragon eye","드래곤 엔티티 눈"),mid+' '+sm)+t(dragonX,dragonY+35,"Y121.8",mid+' '+bold+' fill="'+C.purple+'"');
+      g+=t(155,286,L("Blocked","차단"),mid+' '+bold+' fill="'+C.red+'"')+t(116,114,L("Camera can see","카메라 관측"),mid+' '+sm+' fill="'+C.blue+'"');
+      g+=ln(299,top-5,352,top-27,C.muted)+t(358,top-30,L("Open top · Y137","열린 천장 · Y137"),bold)+t(358,top-15,L("No jump","점프 금지"),sm);
+      g+=t(270,355,L("Door remains closed; vertical distance to dragon compressed","문은 닫힌 상태 · 드래곤까지 수직 거리 일부 생략"),mid+' '+sm);
+      return fig(L("F5 observation with intact two-block walls","온전한 두 칸 벽에서 F5 관측"),svg(540,370,L("Illustrative cross-section. With roof omitted, the detached third-person camera looks over the walls, while the ray from dragon entity eye to standing player eye hits the closed wall or floor.","단면 개념도. 천장만 없어 후방 3인칭 카메라가 벽 위로 관측하는 동안 드래곤 엔티티 눈에서 실제 플레이어 눈까지의 시야선은 벽이나 바닥에 막힘."),g),L("Camera example uses a downward +70° pitch and ideal 4-block offset, clipped in actual play as necessary. The room uses block scale; the dragon distance/view ray is schematic. Stay on the floor, keep every wall and door intact, and return to first person before revealing.","카메라는 아래 방향 pitch +70° 및 이상적 4블록 오프셋 예시이며 실제 거리는 장애물에 의해 줄어듭니다. 엄폐실은 블록 단위, 드래곤 거리·시야선은 개념도입니다. 원래 바닥에 서서 벽·문을 모두 유지하고 엄폐 해제 전 1인칭으로 돌아갑니다."));
+    }
+    case "aemz-f5-limits":
+      return fig(L("Height check · open-top variant","개방형 변형 · 시야 높이 기준"),
+        table([L("Player feet Y","플레이어 발 Y"),L("Wall top / player eye","벽 상단 / 플레이어 눈"),L("Body Y below this keeps dragon eye below wall","드래곤 눈이 벽 상단보다 낮은 몸통 Y")],[["135","137 / 136.62","<130.2"],["130","132 / 131.62","<125.2"]])
+        +cards([[L("Usual reveal target","기존 엄폐 해제 목표"),L("Body Y115; optional Y118–120 if the route remains good.","몸통 Y115 · 경로가 유효하면 Y118~120 선택."),C.green],[L("Do not wait for the bound","경계까지 기다리지 않기"),L("A broken wall, close contact, jump or high approach can invalidate cover.","벽 파괴·근접·점프·높은 접근은 엄폐를 무효화할 수 있음."),C.gold]]),
+        L("Dragon entity eye = body Y + 6.8; standing player eye = feet Y + 1.62. The bound is a sufficient height condition for intact, closed walls/floor, not a firing or reveal trigger. A ray may still be blocked above the bound. The roofless layout remains untested in live runs.","드래곤 엔티티 눈 = 몸통 Y + 6.8, 서 있는 플레이어 눈 = 발 Y + 1.62. 경계는 온전한 닫힌 벽·바닥의 높이 충분조건이지 발사 또는 엄폐 해제 신호가 아닙니다. 경계 위에서도 시야선이 차단될 수 있습니다. 개방형 변형은 실전 검증 전입니다."));
     case "aemz-room":{
       // Example 1×1 cell enclosed by a ring of solid blocks; outward doorway in the front-side example.
       const s=42,x=74,y=62;
@@ -361,7 +394,7 @@ function renderPracticeVisual(key,a,ko,esc){
       for(const level of [137,136,135,134])g+=t(488,yAt(level)+25,"Y"+level,sm);
       g+=t(bx+2*q,yAt(134)+q+18,L("Feet Y135 → balcony","발 Y135 → 발코니"),mid+' '+bold);
       g+=r(54,328,13,13,C.iron,C.grid)+t(72,339,L("Solid cover","고체 엄폐"),sm)+r(194,328,13,13,C.gold,C.grid)+t(212,339,L("Door / plugs","문·마개"),sm)+r(341,328,13,13,C.blue,C.grid)+t(359,339,L("Open balcony floor","노출 발코니 바닥"),sm);
-      return fig(L("Hiding room layout · 1×1 interior","엄폐실 블록 배치 · 내부 1×1"),svg(540,354,L("Plan and section with floor Y134, walls and door Y135–136, roof Y137, and exposed outward balcony","평면·단면: 바닥 Y134, 벽과 문 Y135~136, 지붕 Y137 및 바깥쪽 노출 발코니"),g),L("Block-scale example, front orientation; reverse +X to −X for the back. The blue balcony is at Y134, not a ceiling. Roof and walls block line of sight; all levels shift down 5 for Y130.","프론트 기준 블록 단위 예시이며 백은 +X를 −X로 반전합니다. 파란 발코니는 Y134 바닥이며 지붕이 아닙니다. 지붕·벽으로 시야를 막습니다. Y130이라면 모든 층을 5칸 낮춥니다."));
+      return fig(L("Hiding room layout · 1×1 interior","엄폐실 블록 배치 · 내부 1×1"),svg(540,354,L("Plan and section with floor Y134, walls and door Y135–136, roof Y137, and exposed outward balcony","평면·단면: 바닥 Y134, 벽과 문 Y135~136, 지붕 Y137 및 바깥쪽 노출 발코니"),g),L("Block-scale example, front orientation; reverse +X to −X for the back. The blue balcony is at Y134, not a ceiling. Roofed baseline; the roof can be omitted in the experimental F5 variant. All room levels shift down 5 for Y130.","프론트 기준 블록 단위 예시이며 백은 +X를 −X로 반전합니다. 파란 발코니는 Y134 바닥이며 지붕이 아닙니다. 지붕 있는 기본형입니다. 실험적 F5 변형에서는 천장만 생략합니다. Y130이라면 엄폐실의 모든 층을 5칸 낮춥니다."));
     }
     case "aemz-door":{
       const s=44,base=125;
